@@ -21,6 +21,7 @@
 
       <ion-item *ngFor="let trx of daftarTransaksi" button [routerLink]="['/detail-transaksi', trx.id]">
         <ion-label>
+          
           <h2>ID: {{ trx.id }}</h2>
 
           <p>{{ trx.date | date:'medium' }}</p>

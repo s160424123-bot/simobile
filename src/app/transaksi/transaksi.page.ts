@@ -18,12 +18,14 @@ export class TransaksiPage implements OnInit {
 
   ngOnInit() {
     this.loadRiwayat();
+    
   }
 
   ionViewWillEnter() {
     this.loadRiwayat();
   }
 
+  //ini untuk load data transaksi dari service
   loadRiwayat() {
     this.daftarTransaksi = this.transaksiServices.getTransactions();
   }

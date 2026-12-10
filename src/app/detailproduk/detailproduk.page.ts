@@ -30,6 +30,7 @@ export class DetailprodukPage implements OnInit {
     });
   }
 
+  //ini untuk nmbh jumlah produk yg mw dibeli
   tambahKeranjang() {
     if (!this.products) {
       alert('Produk tidak ditemukan!');
@@ -46,12 +47,16 @@ export class DetailprodukPage implements OnInit {
       HargaJual: this.products.HargaJual
     };
 
+    //ini nmbh produk ke kranjang
     this.transaksi.addToCart(produkFormatted, this.jumlah);
 
+    //ini ngurangin stok produk
     this.products.stok -= this.jumlah;
 
+    //ini untuk animasi keranjang
     this.animasiKeranjang = true;
-
-    this.router.navigate(['/keranjang']);
+    setTimeout(() => {
+      this.router.navigate(['/keranjang']);
+    }, 500);
   }
 }

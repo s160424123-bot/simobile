@@ -1,8 +1,8 @@
 <ion-header [translucent]="true">
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/pengaturan"></ion-back-button>
     </ion-buttons>
-  <ion-toolbar color="primary">
     <ion-title>Tambah Produk</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -14,50 +14,64 @@
     </ion-toolbar>
   </ion-header>
 
+  <!-- loading indicator -->
+  <ion-loading [isOpen]="isLoading" message="Menyimpan produk..."></ion-loading>
+
   <ion-list>
     <ion-item>
-      <ion-input label="Produk Name" labelPlacement="stacked" 
-        placeholder="Enter product name" [(ngModel)]="new_name">
-      </ion-input>
-  </ion-item>
-  
-  <ion-item>
-      <ion-input
-        type="number" label="Harga Beli" labelPlacement="stacked"
-        placeholder="Masukkan harga beli"
-        [(ngModel)]="new_hargaBeli">
-      </ion-input>
-  </ion-item>
-
-   <ion-item>
-      <ion-input
-        type="number"
-        label="Harga Jual"
-        labelPlacement="stacked"
-        placeholder="Masukkan harga jual"
-        [(ngModel)]="new_hargaJual">
+      <ion-input label="Nama Produk" labelPlacement="stacked"
+        placeholder="Masukkan nama produk" [(ngModel)]="new_name">
       </ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-input
-        type="number"
-        label="Stok"
-        labelPlacement="stacked"
-        placeholder="Masukkan stok"
-        [(ngModel)]="new_stok">
+      <ion-input type="number" label="Harga Beli" labelPlacement="stacked"
+        placeholder="Masukkan harga beli" [(ngModel)]="new_hargaBeli">
       </ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-button color="secondary"
-        id="btnsubmit"
-        (click)="submitproduk()">
+      <ion-input type="number" label="Harga Jual" labelPlacement="stacked"
+        placeholder="Masukkan harga jual" [(ngModel)]="new_hargaJual">
+      </ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-input type="number" label="Stok" labelPlacement="stacked"
+        placeholder="Masukkan stok" [(ngModel)]="new_stok">
+      </ion-input>
+    </ion-item>
+
+    <!-- pilih sumber foto (Week 10 slide 23) -->
+    <ion-item>
+      <ion-radio-group [(ngModel)]="imageType">
+        <ion-radio value="URL" justify="start" labelPlacement="end">URL</ion-radio>
+        <ion-radio value="Camera" justify="start" labelPlacement="end">Camera</ion-radio>
+      </ion-radio-group>
+    </ion-item>
+
+    <ion-item *ngIf="imageType=='URL'">
+      <ion-input [(ngModel)]="new_url" label="URL Foto" labelPlacement="stacked"
+        placeholder="https://...">
+      </ion-input>
+    </ion-item>
+    <ion-item *ngIf="imageType=='URL' && new_url">
+      <ion-img [src]="new_url"></ion-img>
+    </ion-item>
+
+    <ion-item *ngIf="imageType=='Camera'">
+      <ion-button (click)="captureImage(CameraSource.Camera)">Ambil Foto</ion-button>
+      <ion-button fill="outline" (click)="captureImage(CameraSource.Photos)">Pilih dari Galeri</ion-button>
+    </ion-item>
+    <ion-item *ngIf="imageType=='Camera' && base64">
+      <ion-img [src]="base64"></ion-img>
+    </ion-item>
+
+    <ion-item>
+      <ion-button color="secondary" id="btnsubmit"
+        [disabled]="isLoading" (click)="submitproduk()">
         Simpan Produk
       </ion-button>
     </ion-item>
-
-
   </ion-list>
-
 </ion-content>

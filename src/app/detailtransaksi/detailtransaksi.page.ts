@@ -18,8 +18,10 @@ transaction: Transaction | undefined;
   ) { }
 
   ngOnInit() {
+    //ambil id transaksi dari route parameter
     const trxId = this.route.snapshot.paramMap.get('id');
     if(trxId){
+      //ambil data transaksi dari service berdasarkan id
       this.transaction = this.transaksiService.getTransactionById(trxId);
     }
   }

@@ -20,12 +20,14 @@ export class Transaksi {
   private cart: CartItem[] = [];
   private transactions: Transaction[] = [];
 
-  constructor() {}
+  constructor() { }
 
+  //ini untuk mendapatkan isi keranjang
   getCart(): CartItem[] {
     return this.cart;
   }
 
+  //ini untuk menambahkan produk ke keranjang
   addToCart(product: any, quantity: number = 1) {
 
     const existing = this.cart.find(
@@ -53,10 +55,11 @@ export class Transaksi {
     console.log('================================');
   }
 
+  //ini untuk menghapus produk dari keranjang
   hapusDariCart(index: number) {
     this.cart.splice(index, 1);
   }
-
+//ini untuk menghitung total harga dari keranjang
   getTotalAmount(): number {
     return this.cart.reduce(
       (sum, item) =>
@@ -64,7 +67,7 @@ export class Transaksi {
       0
     );
   }
-
+//ini untuk menyimpan transaksi dan mengosongkan keranjang
   checkout(): Transaction {
 
     const newTransaction: Transaction = {
@@ -80,15 +83,15 @@ export class Transaksi {
 
     return newTransaction;
   }
-
+//ini untuk mengosongkan keranjang
   clearCart() {
     this.cart = [];
   }
-
+//ini untuk mendapatkan daftar transaksi
   getTransactions(): Transaction[] {
     return this.transactions;
   }
-
+//ini untuk mendapatkan transaksi berdasarkan id
   getTransactionById(id: string): Transaction | undefined {
     return this.transactions.find(t => t.id === id);
   }

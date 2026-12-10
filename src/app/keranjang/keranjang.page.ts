@@ -23,18 +23,19 @@ export class KeranjangPage implements OnInit {
   }
 
   ionViewWillEnter() {
-    console.log('KERANJANG DIBUKA');
     this.loadCart();
   }
 
+  //ini untuk load data keranjang dan total harga
   loadCart() {
+
     this.cartItems = [...this.transaksiService.getCart()];
+
     this.total = this.transaksiService.getTotalAmount();
 
-    console.log('CART DI HALAMAN:', this.cartItems);
-    console.log('TOTAL:', this.total);
   }
 
+  //hapus item dr keranjang
   hapusItem(index: number) {
 
     this.transaksiService.hapusDariCart(index);
@@ -43,6 +44,7 @@ export class KeranjangPage implements OnInit {
 
   }
 
+  //ini untk konfirmasi transaksi dan menyimpan transaksi kedlm daftar transaksi
   konfirmasiTransaksi() {
 
     if (this.cartItems.length === 0) {

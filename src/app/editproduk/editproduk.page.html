@@ -1,5 +1,8 @@
 <ion-header [translucent]="true">
   <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/product"></ion-back-button>
+    </ion-buttons>
     <ion-title>Edit Produk</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -10,49 +13,53 @@
       <ion-title size="large">Edit Produk</ion-title>
     </ion-toolbar>
   </ion-header>
-<ion-list>
+
+  <ion-loading [isOpen]="isLoading" message="Menyimpan perubahan..."></ion-loading>
+
+  <ion-list>
     <ion-item>
-      <ion-input
-        label="Nama Produk"
-        labelPlacement="stacked"
-        [(ngModel)]="new_name">
-      </ion-input>
+      <ion-input label="Nama Produk" labelPlacement="stacked" [(ngModel)]="new_name"></ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-input
-        type="number"
-        label="Harga Beli"
-        labelPlacement="stacked"
-        [(ngModel)]="new_hargaBeli">
-      </ion-input>
+      <ion-input type="number" label="Harga Beli" labelPlacement="stacked" [(ngModel)]="new_hargaBeli"></ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-input
-        type="number"
-        label="Harga Jual"
-        labelPlacement="stacked"
-        [(ngModel)]="new_hargaJual">
-      </ion-input>
+      <ion-input type="number" label="Harga Jual" labelPlacement="stacked" [(ngModel)]="new_hargaJual"></ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-input
-        type="number"
-        label="Stok"
-        labelPlacement="stacked"
-        [(ngModel)]="new_stok">
-      </ion-input>
+      <ion-input type="number" label="Stok" labelPlacement="stacked" [(ngModel)]="new_stok"></ion-input>
+    </ion-item>
+
+    <!-- foto produk -->
+    <ion-item>
+      <ion-radio-group [(ngModel)]="imageType">
+        <ion-radio value="URL" justify="start" labelPlacement="end">URL</ion-radio>
+        <ion-radio value="Camera" justify="start" labelPlacement="end">Camera</ion-radio>
+      </ion-radio-group>
+    </ion-item>
+
+    <ion-item *ngIf="imageType=='URL'">
+      <ion-input [(ngModel)]="new_url" label="URL Foto" labelPlacement="stacked" placeholder="https://..."></ion-input>
+    </ion-item>
+
+    <ion-item *ngIf="imageType=='Camera'">
+      <ion-button (click)="captureImage(CameraSource.Camera)">Ambil Foto</ion-button>
+      <ion-button fill="outline" (click)="captureImage(CameraSource.Photos)">Pilih dari Galeri</ion-button>
+    </ion-item>
+
+    <!-- preview: foto baru kalau ada, kalau tidak tampilkan foto lama -->
+    <ion-item *ngIf="(imageType=='Camera' && base64) || new_url">
+      <ion-img [src]="(imageType=='Camera' && base64) ? base64 : new_url"
+        style="max-height: 250px;"></ion-img>
     </ion-item>
 
     <ion-item>
-      <ion-button (click)="updateproduk()" color="secondary">
+      <ion-button color="secondary" [disabled]="isLoading" (click)="updateproduk()">
         Simpan Perubahan
       </ion-button>
     </ion-item>
-
   </ion-list>
-
-
 </ion-content>
