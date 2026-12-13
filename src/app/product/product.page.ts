@@ -1,7 +1,6 @@
 import { Product } from '../product';
-import { Component, OnInit } from '@angular/core';
-import { Transaksi } from '../transaksi'; // <-- PERBAIKAN: Import service Transaksi yang benar
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Transaksi } from '../transaksi';
 
 @Component({
   selector: 'app-product',
@@ -9,22 +8,26 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./product.page.scss'],
   standalone: false,
 })
-export class ProductPage implements OnInit {
+export class ProductPage implements OnInit, OnDestroy {
   products: any[] = [];
-
-  constructor(private product: Product, private transaksiService: Transaksi) { }
-
   filterProduk: any[] = [];
   searchTerm: string = '';
-  //ini untuk filter produk berdasarkan nama
-  //searchterm itu input dari user, kalo user ngetik nama produk, maka searchterm akan diisi dengan nama produk itu
-  //tolowercase = ubah semua huruf dr inputan user jadi huruf kecil
+
+  isLoading: boolean = false;
+  isOffline: boolean = false;
+
+  constructor(
+    private product: Product,
+    private transaksiService: Transaksi,
+    private cdr: ChangeDetectorRef
+  ) { }
+
   filterProducts() {
     this.filterProduk = this.products.filter(product =>
       product.name.toLowerCase().includes(this.searchTerm.toLowerCase())
     );
   }
-  //ini untuk membagi produk menjadi beberapa kolom
+
   chunkArray(arr: any[], chunkSize: number): any[][] {
     const result = [];
     for (let i = 0; i < arr.length; i += chunkSize) {
@@ -33,13 +36,46 @@ export class ProductPage implements OnInit {
     return result;
   }
 
+  private onOnline = () => {
+    alert('Koneksi internet kembali. Menyinkronkan data produk...');
+    this.loadData();
+  };
+
+  private onOffline = () => {
+    this.isOffline = true;
+    this.cdr.markForCheck();
+  };
+
   ngOnInit() {
-    //ambil data produk dari service product
-    this.products = this.product.products;
-    //ini untuk menampilkan semua produk saat pertama kali halaman di load
-    this.filterProduk = this.products;
+    window.addEventListener('online', this.onOnline);
+    window.addEventListener('offline', this.onOffline);
   }
-  //ini untuk menambahkan produk ke keranjang
+
+  ionViewWillEnter() {
+    this.loadData();
+  }
+
+  ngOnDestroy() {
+    window.removeEventListener('online', this.onOnline);
+    window.removeEventListener('offline', this.onOffline);
+  }
+
+  
+  async loadData() {
+    this.isLoading = true;
+    this.cdr.markForCheck();
+
+    await this.product.loadProducts();
+    this.products = this.product.products;
+    this.isOffline = this.product.isOffline;
+
+    
+    this.filterProducts();
+
+    this.isLoading = false;
+    this.cdr.markForCheck();
+  }
+
   tambahKeranjang(p: any) {
     const produkFormatted = {
       id: p.id || p.name,
@@ -47,7 +83,6 @@ export class ProductPage implements OnInit {
       hargaJual: p.hargaJual || p.HargaJual || p.price || 0
     }
 
-    //ini untuk menambahkan produk ke keranjang menggunakan service Transaksi
     this.transaksiService.addToCart(produkFormatted, 1);
     alert(p.name + ' berhasil ditambahkan ke keranjang!');
   }
