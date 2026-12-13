@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from "@angular/router";
+
+import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from '../product';
 import { Transaksi } from '../transaksi';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'app-detailproduk',
@@ -10,23 +11,45 @@ import { Transaksi } from '../transaksi';
   standalone: false,
 })
 export class DetailprodukPage implements OnInit {
-  id: any;
+
+  id: string = '';
   products: any;
   jumlah: number = 1;
   animasiKeranjang = false;
+  loading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private route: ActivatedRoute,
     private transaksi: Transaksi,
     private product: Product,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
-      this.id = +params['id'];
+      this.id = params['id'];
+      this.loadProduct();
+    });
+  }
 
-      this.products = this.product.products[this.id];
+    loadProduct() {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.product.getProductById(this.id).subscribe({
+      next: (data) => {
+        this.products = data;
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Gagal mengambil produk:', error);
+        this.errorMessage = 'Produk tidak ditemukan atau gagal dimuat.';
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -42,13 +65,12 @@ export class DetailprodukPage implements OnInit {
     }
 
     const produkFormatted = {
+      id: this.products.id,
       nama: this.products.name,
       HargaJual: this.products.HargaJual
     };
 
     this.transaksi.addToCart(produkFormatted, this.jumlah);
-
-    this.products.stok -= this.jumlah;
 
     this.animasiKeranjang = true;
 

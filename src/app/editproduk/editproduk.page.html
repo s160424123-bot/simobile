@@ -1,16 +1,18 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>Edit Produk</ion-title>
-  </ion-toolbar>
-</ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Edit Produk</ion-title>
-    </ion-toolbar>
-  </ion-header>
-<ion-list>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat data produk...</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="ion-text-center ion-padding">
+    <p>{{ errorMessage }}</p>
+    <ion-button (click)="loadProduct()">Coba Lagi</ion-button>
+  </div>
+
+  <ion-list *ngIf="productData && !loading">
+
     <ion-item>
       <ion-input
         label="Nama Produk"
@@ -47,12 +49,20 @@
     </ion-item>
 
     <ion-item>
+      <ion-input
+        type="number"
+        label="Diskon"
+        labelPlacement="stacked"
+        [(ngModel)]="new_diskon">
+      </ion-input>
+    </ion-item>
+
+    <ion-item>
       <ion-button (click)="updateproduk()" color="secondary">
         Simpan Perubahan
       </ion-button>
     </ion-item>
 
   </ion-list>
-
 
 </ion-content>

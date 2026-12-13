@@ -1,5 +1,6 @@
+
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from '../product';
 
 @Component({
@@ -9,25 +10,52 @@ import { Product } from '../product';
   standalone: false,
 })
 export class EditprodukPage implements OnInit {
-  id = 0;
+
+  id: string = '';
+  productData: any;
 
   new_name: string = '';
   new_hargaBeli: number = 0;
   new_hargaJual: number = 0;
   new_stok: number = 0;
+  new_diskon: number = 0;
 
-  constructor(private route: ActivatedRoute,
+  loading: boolean = false;
+  errorMessage: string = '';
+
+  constructor(
+    private route: ActivatedRoute,
     private productservice: Product,
-    private router: Router) { }
+    private router: Router
+  ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
-      this.id = +params['id'];
+      this.id = params['id'];
+      this.loadProduct();
+    });
+  }
 
-      this.new_name = this.productservice.products[this.id].name;
-      this.new_hargaBeli = this.productservice.products[this.id].HargaBeli;
-      this.new_hargaJual = this.productservice.products[this.id].HargaJual;
-      this.new_stok = this.productservice.products[this.id].stok;
+  loadProduct() {
+    this.loading = true;
+
+    this.productservice.getProductById(this.id).subscribe({
+      next: (data) => {
+        this.productData = data;
+
+        this.new_name = data.name;
+        this.new_hargaBeli = data.HargaBeli;
+        this.new_hargaJual = data.HargaJual;
+        this.new_stok = data.stok;
+        this.new_diskon = data.diskon || 0;
+
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Gagal mengambil produk:', error);
+        this.errorMessage = 'Gagal mengambil data produk.';
+        this.loading = false;
+      }
     });
   }
 
@@ -53,16 +81,24 @@ export class EditprodukPage implements OnInit {
       return;
     }
 
-    this.productservice.updateProduct(
-      this.id,
-      this.new_name,
-      this.new_hargaBeli,
-      this.new_hargaJual,
-      this.new_stok
-    );
+    const updatedProduct = {
+      ...this.productData,
+      name: this.new_name,
+      HargaBeli: this.new_hargaBeli,
+      HargaJual: this.new_hargaJual,
+      stok: this.new_stok,
+      diskon: this.new_diskon
+    };
 
-    alert('Produk berhasil diubah');
-    this.router.navigate(['/product']);
+    this.productservice.updateProduct(this.id, updatedProduct).subscribe({
+      next: (data) => {
+        alert('Produk berhasil diubah');
+        this.router.navigate(['/product']);
+      },
+      error: (error) => {
+        console.error('Gagal mengubah produk:', error);
+        alert('Gagal mengubah produk.');
+      }
+    });
   }
-
 }

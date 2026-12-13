@@ -1,7 +1,6 @@
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Product } from '../product';
-import { Component, OnInit } from '@angular/core';
-import { Transaksi } from '../transaksi'; // <-- PERBAIKAN: Import service Transaksi yang benar
-import { FormsModule } from '@angular/forms';
+import { Transaksi } from '../transaksi';
 
 @Component({
   selector: 'app-product',
@@ -10,45 +9,71 @@ import { FormsModule } from '@angular/forms';
   standalone: false,
 })
 export class ProductPage implements OnInit {
+
   products: any[] = [];
+  filterProduk: any[] = [];
+  searchTerm: string = '';
+  loading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private product: Product,
-    private transaksiService: Transaksi
+    private transaksiService: Transaksi,
+    private cdr: ChangeDetectorRef
   ) { }
 
-  filterProduk: any[] = [];
-  searchTerm: string = '';
+  ngOnInit() { }
 
-   filterProducts() {
+  ionViewWillEnter() {
+    this.loadProducts();
+  }
+
+  loadProducts() {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.product.getProducts().subscribe({
+      next: (data) => {
+        this.products = data;
+        this.filterProducts();
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Gagal mengambil produk:', error);
+        this.errorMessage = 'Gagal mengambil data produk.';
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  filterProducts() {
     this.filterProduk = this.products.filter(product =>
       product.name.toLowerCase().includes(this.searchTerm.toLowerCase())
     );
   }
 
-
-
   chunkArray(arr: any[], chunkSize: number): any[][] {
     const result = [];
+
     for (let i = 0; i < arr.length; i += chunkSize) {
       result.push(arr.slice(i, i + chunkSize));
     }
-    return result;
-  }
 
-  ngOnInit() {
-     this.products = this.product.products;
-      this.filterProduk = this.products;
+    return result;
   }
 
   tambahKeranjang(p: any) {
     const produkFormatted = {
-      id: p.id || p.name,
+      id: p.id,
       nama: p.name,
-      hargaJual: p.hargaJual || p.HargaJual || p.price || 0
-    }
+      HargaJual: p.HargaJual,
+      diskon: p.diskon || 0,
+    };
 
     this.transaksiService.addToCart(produkFormatted, 1);
+
     alert(p.name + ' berhasil ditambahkan ke keranjang!');
   }
 }

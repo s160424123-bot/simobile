@@ -1,13 +1,22 @@
 import { Injectable } from '@angular/core';
+import { ApiService } from './services/api';
+import { Observable } from 'rxjs';
 
 export interface CartItem {
   product: any;
   quantity: number;
 }
 
+export interface Customer {
+  id: number;
+  name: string;
+  address: string;
+}
+
 export interface Transaction {
   id: string;
   date: string;
+  customer: Customer;
   items: CartItem[];
   totalAmount: number;
 }
@@ -20,7 +29,7 @@ export class Transaksi {
   private cart: CartItem[] = [];
   private transactions: Transaction[] = [];
 
-  constructor() {}
+  constructor(private api: ApiService) {}
 
   getCart(): CartItem[] {
     return this.cart;
@@ -65,31 +74,32 @@ export class Transaksi {
     );
   }
 
-  checkout(): Transaction {
+checkout(): Observable<Transaction> {
 
-    const newTransaction: Transaction = {
-      id: 'TRX-' + Date.now().toString().slice(-6),
-      date: new Date().toISOString(),
-      items: [...this.cart],
-      totalAmount: this.getTotalAmount()
-    };
+  const newTransaction: Transaction = {
+    id: 'TRX-' + Date.now().toString().slice(-6),
+    date: new Date().toISOString(),
+    customer: {
+      id: 1,
+      name: 'Budi',
+      address: 'Surabaya'
+    },
+    items: [...this.cart],
+    totalAmount: this.getTotalAmount()
+  };
 
-    this.transactions.unshift(newTransaction);
-
-    this.clearCart();
-
-    return newTransaction;
-  }
+  return this.api.addTransaction(newTransaction);
+}
 
   clearCart() {
     this.cart = [];
   }
 
-  getTransactions(): Transaction[] {
-    return this.transactions;
-  }
+getTransactions(): Observable<Transaction[]> {
+  return this.api.getTransactions();
+}
 
-  getTransactionById(id: string): Transaction | undefined {
-    return this.transactions.find(t => t.id === id);
-  }
+getTransactionById(id: string): Observable<Transaction> {
+  return this.api.getTransactionById(id);
+}
 }

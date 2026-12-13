@@ -1,34 +1,48 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-       <ion-buttons slot="start">
-  <ion-back-button defaultHref="/pengaturan"></ion-back-button>
-</ion-buttons>
-    <ion-title>Product</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true">
 
-  <ion-searchbar
-    placeholder="Cari Produk..."
-    [(ngModel)]="searchTerm"
-    (ionInput)="filterProducts()">
-  </ion-searchbar>
+  <div class="ion-padding">
+    <input
+      type="search"
+      placeholder="Cari Produk..."
+      [(ngModel)]="searchTerm"
+      (input)="filterProducts()"
+      style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #888; background: transparent; color: inherit;">
+  </div>
 
-  <ion-row *ngFor="let products2 of chunkArray(filterProduk, 2); let i = index">
-    <ion-col *ngFor="let product of products2; let i2 = index">
-      <ion-list>
-        <ion-item>
-        </ion-item>
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat produk...</p>
+  </div>
 
-        <ion-item routerLink="/detailproduk/{{(i*2)+i2}}">
-          {{product.name}}
-        </ion-item>
+  <div *ngIf="errorMessage" class="ion-text-center ion-padding">
+    <p>{{ errorMessage }}</p>
+    <ion-button (click)="loadProducts()">Coba Lagi</ion-button>
+  </div>
 
-        <ion-button routerLink="/editproduk/{{(i*2)+i2}}" color="secondary">
-          Edit
-        </ion-button>
-      </ion-list>
-    </ion-col>
-  </ion-row>
+  <ng-container *ngIf="!loading && !errorMessage">
+
+    <ion-row *ngFor="let products2 of chunkArray(filterProduk, 2)">
+      <ion-col *ngFor="let product of products2">
+        <ion-list>
+          <ion-item>
+            {{ product.name }}
+          </ion-item>
+
+          <ion-button [routerLink]="['/detailproduk', product.id]" color="primary">
+            Detail
+          </ion-button>
+
+          <ion-button [routerLink]="['/editproduk', product.id]" color="secondary">
+            Edit
+          </ion-button>
+        </ion-list>
+      </ion-col>
+    </ion-row>
+
+    <div *ngIf="filterProduk.length === 0" class="ion-text-center ion-padding">
+      <p>Produk tidak ditemukan.</p>
+    </div>
+
+  </ng-container>
+
 </ion-content>

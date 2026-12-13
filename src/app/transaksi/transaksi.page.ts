@@ -1,6 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaksi } from '../transaksi';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-transaksi',
@@ -10,21 +9,37 @@ import { Router } from '@angular/router';
 })
 export class TransaksiPage implements OnInit {
 
-  daftarTransaksi: any[]= [];
+  daftarTransaksi: any[] = [];
+  loading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
-    private transaksiServices: Transaksi
+    private transaksiServices: Transaksi,
+    private cdr: ChangeDetectorRef
   ) { }
 
-  ngOnInit() {
-    this.loadRiwayat();
-  }
+  ngOnInit() { }
 
   ionViewWillEnter() {
     this.loadRiwayat();
   }
 
   loadRiwayat() {
-    this.daftarTransaksi = this.transaksiServices.getTransactions();
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.transaksiServices.getTransactions().subscribe({
+      next: (data) => {
+        this.daftarTransaksi = data;
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Gagal mengambil riwayat transaksi:', error);
+        this.errorMessage = 'Gagal mengambil riwayat transaksi.';
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 }

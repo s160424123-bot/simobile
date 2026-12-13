@@ -8,26 +8,72 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  
 
-  <ion-list *ngIf="transaksiList && transaksiList.length > 0; else emptyState">
+  <!-- Loading -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat riwayat transaksi...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="ion-text-center ion-padding">
+    <p>{{ errorMessage }}</p>
+    <ion-button (click)="loadTransaksi()">Coba Lagi</ion-button>
+  </div>
+
+  <!-- Daftar Transaksi -->
+  <ion-list *ngIf="!loading && !errorMessage && transaksiList.length > 0">
+
     <ion-card *ngFor="let item of transaksiList">
+
       <ion-card-header>
-        <ion-card-subtitle>ID: {{ item.id || 'Transaksi' }}</ion-card-subtitle>
-        <ion-card-title>Total: Rp {{ item.total }}</ion-card-title>
+        <ion-card-subtitle>
+          ID: {{ item.id }}
+        </ion-card-subtitle>
+
+        <ion-card-title>
+          Total: Rp {{ item.totalAmount | number }}
+        </ion-card-title>
       </ion-card-header>
+
       <ion-card-content>
-        <p>Tanggal: {{ item.tanggal || 'Baru saja' }}</p>
-        <!-- Tambahkan detail item jika ada -->
+
+        <p>
+          Tanggal: {{ item.date | date:'medium' }}
+        </p>
+
+        <p>
+          Pelanggan: {{ item.customer.name }}
+        </p>
+
+        <p>
+          Alamat: {{ item.customer.address }}
+        </p>
+
+        <p>
+          Jumlah jenis produk: {{ item.items.length }}
+        </p>
+
+        <ion-button
+          expand="block"
+          color="primary"
+          [routerLink]="['/detailtransaksi', item.id]">
+          Lihat Detail
+        </ion-button>
+
       </ion-card-content>
+
     </ion-card>
+
   </ion-list>
 
-  
-  <ng-template #emptyState>
-    <div style="text-align: center; margin-top: 50px; color: #666;">
-      <p>Belum ada riwayat transaksi yang dikonfirmasi.</p>
-    </div>
-  </ng-template>
+  <!-- Kosong -->
+  <div
+    *ngIf="!loading && !errorMessage && transaksiList.length === 0"
+    class="ion-text-center ion-padding">
+
+    <p>Belum ada riwayat transaksi.</p>
+
+  </div>
 
 </ion-content>

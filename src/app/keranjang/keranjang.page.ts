@@ -42,19 +42,27 @@ export class KeranjangPage implements OnInit {
     this.loadCart();
 
   }
+konfirmasiTransaksi() {
 
-  konfirmasiTransaksi() {
-
-    if (this.cartItems.length === 0) {
-      alert('Keranjang masih kosong!');
-      return;
-    }
-
-    const savedTrx = this.transaksiService.checkout();
-
-    console.log('Transaksi tersimpan:', savedTrx);
-
-    this.router.navigate(['/transaksi']);
+  if (this.cartItems.length === 0) {
+    alert('Keranjang masih kosong!');
+    return;
   }
+
+  this.transaksiService.checkout().subscribe({
+    next: (savedTrx) => {
+      console.log('Transaksi berhasil disimpan:', savedTrx);
+
+      this.transaksiService.clearCart();
+
+      alert('Transaksi berhasil disimpan!');
+      this.router.navigate(['/transaksi']);
+    },
+    error: (error) => {
+      console.error('Gagal menyimpan transaksi:', error);
+      alert('Gagal menyimpan transaksi. Periksa koneksi backend.');
+    }
+  });
+}
 
 }

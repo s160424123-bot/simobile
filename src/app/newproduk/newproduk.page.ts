@@ -14,6 +14,7 @@ export class NewprodukPage implements OnInit {
   new_hargaBeli: number = 0;
   new_hargaJual: number = 0;
   new_stok: number = 0;
+  new_diskon: number = 0;
 
   constructor(private productservice: Product, private route: Router) {}
 
@@ -21,9 +22,8 @@ export class NewprodukPage implements OnInit {
   ngOnInit() {
   }
 
-   submitproduk()
-  {
-     if (this.new_name == '') {
+submitproduk() {
+  if (this.new_name == '') {
     alert('Nama produk wajib diisi');
     return;
   }
@@ -43,14 +43,24 @@ export class NewprodukPage implements OnInit {
     return;
   }
 
-    this.productservice.addProduct(
-      this.new_name,
-      this.new_hargaBeli,
-      this.new_hargaJual,
-      this.new_stok
-      
-    );
-    this.route.navigate(['/product']);
+  const produkBaru = {
+    name: this.new_name,
+    HargaBeli: this.new_hargaBeli,
+    HargaJual: this.new_hargaJual,
+    stok: this.new_stok,
+    diskon: this.new_diskon
+  };
 
-  }
+  this.productservice.addProduct(produkBaru).subscribe({
+    next: (data) => {
+      alert('Produk berhasil ditambahkan!');
+      this.route.navigate(['/product']);
+    },
+    error: (error) => {
+      console.error('Gagal menambahkan produk:', error);
+      alert('Gagal menambahkan produk. Periksa koneksi backend.');
+    }
+  });
+}
+
 }
