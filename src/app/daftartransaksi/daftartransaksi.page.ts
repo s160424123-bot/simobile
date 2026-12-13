@@ -17,7 +17,6 @@ export class DaftarTransaksiPage implements OnInit {
   }
 
   ionViewWillEnter() {
-    // Menggunakan method getTransactions() yang ada di service
     this.transaksiList = this.transaksiService.getTransactions() || [];
   }
 

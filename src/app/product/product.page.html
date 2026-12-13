@@ -1,34 +1,56 @@
 <ion-header [translucent]="true">
   <ion-toolbar color="primary">
-       <ion-buttons slot="start">
-  <ion-back-button defaultHref="/pengaturan"></ion-back-button>
-</ion-buttons>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/pengaturan"></ion-back-button>
+    </ion-buttons>
     <ion-title>Product</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
 
-  <ion-searchbar
-    placeholder="Cari Produk..."
-    [(ngModel)]="searchTerm"
-    (ionInput)="filterProducts()">
+  <ion-searchbar [(ngModel)]="searchTerm" (ionInput)="filterProducts()" placeholder="Cari produk">
   </ion-searchbar>
 
-  <ion-row *ngFor="let products2 of chunkArray(filterProduk, 2); let i = index">
-    <ion-col *ngFor="let product of products2; let i2 = index">
-      <ion-list>
-        <ion-item>
-        </ion-item>
+  <ion-grid>
+    <ion-row *ngFor="let product2 of chunkArray(filterProduk, 2); let i = index">
 
-        <ion-item routerLink="/detailproduk/{{(i*2)+i2}}">
-          {{product.name}}
-        </ion-item>
+      <ion-col *ngFor="let p of product2">
 
-        <ion-button routerLink="/editproduk/{{(i*2)+i2}}" color="secondary">
-          Edit
-        </ion-button>
-      </ion-list>
-    </ion-col>
-  </ion-row>
+        <ion-card>
+          <img [src]="p.gambar || 'https://placehold.co/300x200?text=No+Image'">
+
+          <ion-card-header>
+            <ion-card-title>
+              {{ p.name }}
+            </ion-card-title>
+          </ion-card-header>
+
+
+          <ion-card-content>
+            <ion-text color="primary">
+              <strong>Rp {{ p.HargaJual | number }}</strong>
+            </ion-text>
+
+            <ion-button expand="block" color="success" class="ion-margin-top" [routerLink]="['/detailproduk', p.id]">
+              Detail Produk
+            </ion-button>
+
+            <ion-button expand="block" color="warning" [routerLink]="['/editproduk', p.id]">
+              Edit Produk
+            </ion-button>
+
+            <ion-button expand="block" color="danger" (click)="hapusProduk(p)">
+              Hapus Produk
+            </ion-button>
+
+          </ion-card-content>
+
+        </ion-card>
+
+      </ion-col>
+
+    </ion-row>
+  </ion-grid>
+
 </ion-content>

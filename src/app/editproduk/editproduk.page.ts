@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
 import { Product } from '../product';
 
@@ -9,30 +9,44 @@ import { Product } from '../product';
   standalone: false,
 })
 export class EditprodukPage implements OnInit {
-  id = 0;
 
+  id = 0;
   new_name: string = '';
   new_hargaBeli: number = 0;
   new_hargaJual: number = 0;
   new_stok: number = 0;
 
-  constructor(private route: ActivatedRoute,
+  constructor(
+    private route: ActivatedRoute,
     private productservice: Product,
-    private router: Router) { }
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = +params['id'];
 
-      this.new_name = this.productservice.products[this.id].name;
-      this.new_hargaBeli = this.productservice.products[this.id].HargaBeli;
-      this.new_hargaJual = this.productservice.products[this.id].HargaJual;
-      this.new_stok = this.productservice.products[this.id].stok;
+      this.productservice.getProducts().subscribe((data: any) => {
+
+        const produk = data.find((p: any) => p.id == this.id);
+
+        if (produk) {
+          this.new_name = produk.name;
+          this.new_hargaBeli = produk.HargaBeli;
+          this.new_hargaJual = produk.HargaJual;
+          this.new_stok = produk.stok;
+          this.cdr.detectChanges();
+        } else {
+          alert('Produk tidak ditemukan!');
+          this.router.navigate(['/product']);
+        }
+
+      });
     });
   }
 
   updateproduk() {
-
     if (this.new_name == '') {
       alert('Nama produk wajib diisi');
       return;
@@ -59,10 +73,9 @@ export class EditprodukPage implements OnInit {
       this.new_hargaBeli,
       this.new_hargaJual,
       this.new_stok
-    );
-
-    alert('Produk berhasil diubah');
-    this.router.navigate(['/product']);
+    ).subscribe((response: any) => {
+      alert('Produk berhasil diubah');
+      this.router.navigate(['/product']);
+    });
   }
-
 }

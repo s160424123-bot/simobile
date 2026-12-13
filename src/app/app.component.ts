@@ -7,5 +7,9 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
-  constructor() {}
+  constructor() {
+    const tema = localStorage.getItem('darkMode');
+
+    document.body.classList.toggle('dark', tema == 'true');
+  }
 }

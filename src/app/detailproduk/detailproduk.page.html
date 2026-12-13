@@ -15,8 +15,11 @@
     </ion-toolbar>
   </ion-header>
 
-  <ion-card>
-    <img [src]="products.gambar || 'https://placehold.co/300x200?text=No+Image'">
+  <ion-card *ngIf="products && products.name">
+    <img [src]="products.gambar || 'https://placehold.co/300x200?text=No+Image'" 
+      alt="Gambar Produk"
+      style="width: 100%; height: 200px; object-fit: contain;"
+    >
 
     <ion-card-header>
       <ion-card-title>{{ products.name }}</ion-card-title>
@@ -30,11 +33,7 @@
       <ion-item>
         <ion-label>Jumlah</ion-label>
 
-        <ion-button
-          slot="end"
-          fill="clear"
-          (click)="jumlah = jumlah - 1"
-          [disabled]="jumlah <= 1">
+        <ion-button slot="end" fill="clear" (click)="jumlah = jumlah - 1" [disabled]="jumlah <= 1">
           -
         </ion-button>
 
@@ -42,21 +41,15 @@
           {{ jumlah }}
         </ion-text>
 
-        <ion-button
-          fill="clear"
-          (click)="jumlah = jumlah + 1"
-          [disabled]="jumlah >= products.stok">
+        <ion-button fill="clear" (click)="jumlah = jumlah + 1" [disabled]="jumlah >= products.stok">
           +
         </ion-button>
       </ion-item>
 
     </ion-card-content>
 
-    <ion-button
-      expand="block" color="secondary"
-      [class.animasi]="animasiKeranjang"
-      [disabled]="products.stok === 0 || jumlah < 1"
-      (click)="tambahKeranjang()">
+    <ion-button expand="block" color="secondary" [class.animasi]="animasiKeranjang"
+      [disabled]="products.stok === 0 || jumlah < 1" (click)="tambahKeranjang()">
       Tambah ke Keranjang
     </ion-button>
   </ion-card>

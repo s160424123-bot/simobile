@@ -20,53 +20,51 @@ export class Transaksi {
   private cart: CartItem[] = [];
   private transactions: Transaction[] = [];
 
-  constructor() {}
+  constructor() {
+    const dataCart = localStorage.getItem('cart');
+
+    if (dataCart != null) {
+      this.cart = JSON.parse(dataCart);
+    }
+  }
+
+  saveCart() {
+    localStorage.setItem('cart', JSON.stringify(this.cart));
+  }
 
   getCart(): CartItem[] {
     return this.cart;
   }
 
   addToCart(product: any, quantity: number = 1) {
-
     const existing = this.cart.find(
       item => item.product.nama === product.nama
     );
 
     if (existing) {
-
       existing.quantity += quantity;
-
     } else {
-
       this.cart.push({
         product: product,
         quantity: quantity
       });
-
     }
 
-    console.log('================================');
-    console.log('Produk ditambahkan:', product.nama);
-    console.log('Jumlah:', quantity);
-    console.log('Isi keranjang:', this.cart);
-    console.log('Jumlah item:', this.cart.length);
-    console.log('================================');
+    this.saveCart();
   }
 
   hapusDariCart(index: number) {
     this.cart.splice(index, 1);
+    this.saveCart();
   }
 
   getTotalAmount(): number {
     return this.cart.reduce(
       (sum, item) =>
-        sum + (item.product.HargaJual * item.quantity),
-      0
-    );
+        sum + (item.product.HargaJual * item.quantity), 0);
   }
 
   checkout(): Transaction {
-
     const newTransaction: Transaction = {
       id: 'TRX-' + Date.now().toString().slice(-6),
       date: new Date().toISOString(),
@@ -83,6 +81,7 @@ export class Transaksi {
 
   clearCart() {
     this.cart = [];
+    this.saveCart();
   }
 
   getTransactions(): Transaction[] {

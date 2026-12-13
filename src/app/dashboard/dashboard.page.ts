@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaksi } from '../transaksi';
 import { Product } from '../product';
 
@@ -16,7 +16,8 @@ export class DashboardPage implements OnInit {
 
   constructor(
     private productService: Product,
-    private transaksiService: Transaksi
+    private transaksiService: Transaksi,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -29,40 +30,26 @@ export class DashboardPage implements OnInit {
 
   loadData() {
 
-    // ambil data transaksi
+    // Mengambil jumlah produk dari API
+    this.productService.getProducts().subscribe((products: any) => {
+      this.jumlahProduk = products.length;
+      this.cdr.detectChanges();
+    });
+
+    // Mengambil data transaksi
     const transactions = this.transaksiService.getTransactions();
+
     console.log('TRANSAKSI DI DASHBOARD:', transactions);
     console.log('JUMLAH TRANSAKSI:', transactions.length);
 
-<<<<<<< HEAD
-    const hariIni = new Date();
-
-    this.totalTransaksiHariIni = transactions.filter(transaksi => {
-      const tanggalTransaksi = new Date(transaksi.date);
-
-      return tanggalTransaksi.getDate() === hariIni.getDate() &&
-        tanggalTransaksi.getMonth() === hariIni.getMonth() &&
-        tanggalTransaksi.getFullYear() === hariIni.getFullYear();
-    }).length;
-=======
-    // hitung jumlah produk yang sudah terjual
-    this.jumlahProduk = 0;
->>>>>>> bb9c249 (Update Dasboard)
-
-    transactions.forEach(transaksi => {
-      transaksi.items.forEach(item => {
-        this.jumlahProduk += item.quantity;
-      });
-    });
-
-    // hitung total transaksi hari ini
     const hariIni = new Date().toDateString();
 
-    this.totalTransaksiHariIni = transactions.filter(
-      transaksi => new Date(transaksi.date).toDateString() === hariIni
+    this.totalTransaksiHariIni = transactions.filter(transaksi =>
+      new Date(transaksi.date).toDateString() === hariIni
     ).length;
 
-    // hitung jumlah produk yang terjual
+    console.log('TOTAL TRANSAKSI HARI INI:', this.totalTransaksiHariIni);
+
     let jumlahTerjual: any = [];
 
     transactions.forEach(transaksi => {
@@ -79,20 +66,21 @@ export class DashboardPage implements OnInit {
       });
     });
 
-    // cari produk dengan jumlah penjualan terbanyak
     let produkTerlaris = '-';
     let jumlahTerbanyak = 0;
 
     for (let namaProduk in jumlahTerjual) {
-
       if (jumlahTerjual[namaProduk] > jumlahTerbanyak) {
         jumlahTerbanyak = jumlahTerjual[namaProduk];
         produkTerlaris = namaProduk;
       }
-
     }
 
     this.produkTerlaris = produkTerlaris;
-  }
 
+    this.cdr.detectChanges();
+
+    console.log('JUMLAH TERJUAL:', jumlahTerjual);
+    console.log('PRODUK TERLARIS:', this.produkTerlaris);
+  }
 }

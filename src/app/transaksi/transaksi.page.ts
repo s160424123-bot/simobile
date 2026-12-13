@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaksi } from '../transaksi';
 import { Router } from '@angular/router';
 
@@ -10,10 +10,10 @@ import { Router } from '@angular/router';
 })
 export class TransaksiPage implements OnInit {
 
-  daftarTransaksi: any[]= [];
+  daftarTransaksi: any[] = [];
 
   constructor(
-    private transaksiServices: Transaksi
+    private transaksiServices: Transaksi,  private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -25,6 +25,10 @@ export class TransaksiPage implements OnInit {
   }
 
   loadRiwayat() {
-    this.daftarTransaksi = this.transaksiServices.getTransactions();
+    this.daftarTransaksi = [...this.transaksiServices.getTransactions()];
+
+    console.log('RIWAYAT TRANSAKSI:', this.daftarTransaksi);
+    console.log('JUMLAH RIWAYAT:', this.daftarTransaksi.length);
+    this.cdr.detectChanges();
   }
 }

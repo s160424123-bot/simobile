@@ -1,6 +1,6 @@
 import { Product } from '../product';
-import { Component, OnInit } from '@angular/core';
-import { Transaksi } from '../transaksi'; // <-- PERBAIKAN: Import service Transaksi yang benar
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Transaksi } from '../transaksi';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -14,19 +14,17 @@ export class ProductPage implements OnInit {
 
   constructor(
     private product: Product,
-    private transaksiService: Transaksi
+    private transaksiService: Transaksi, private cdr: ChangeDetectorRef
   ) { }
 
   filterProduk: any[] = [];
   searchTerm: string = '';
 
-   filterProducts() {
+  filterProducts() {
     this.filterProduk = this.products.filter(product =>
       product.name.toLowerCase().includes(this.searchTerm.toLowerCase())
     );
   }
-
-
 
   chunkArray(arr: any[], chunkSize: number): any[][] {
     const result = [];
@@ -37,8 +35,34 @@ export class ProductPage implements OnInit {
   }
 
   ngOnInit() {
-     this.products = this.product.products;
+    this.product.getProducts().subscribe((data: any) => {
+      this.products = data;
       this.filterProduk = this.products;
+      this.cdr.detectChanges();
+    });
+  }
+
+  hapusProduk(p: any) {
+    const konfirmasi = confirm('Apakah kamu yakin ingin menghapus produk ' + p.name + '?');
+
+    if (konfirmasi) {
+      this.product.deleteProduct(Number(p.id)).subscribe({
+        next: (response: any) => {
+          alert('Produk berhasil dihapus');
+
+          this.product.getProducts().subscribe((data: any) => {
+            this.products = data;
+            this.filterProducts();
+            this.cdr.detectChanges();
+          });
+        },
+        error: (error: any) => {
+          console.log('Error API:', error);
+          console.log('Response error:', error.error);
+          alert('Gagal menghapus produk');
+        }
+      });
+    }
   }
 
   tambahKeranjang(p: any) {

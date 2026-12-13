@@ -17,40 +17,38 @@ export class NewprodukPage implements OnInit {
 
   constructor(private productservice: Product, private route: Router) {}
 
-
   ngOnInit() {
   }
 
-   submitproduk()
-  {
-     if (this.new_name == '') {
-    alert('Nama produk wajib diisi');
-    return;
-  }
+  submitproduk() {
+    if (this.new_name == '') {
+      alert('Nama produk wajib diisi');
+      return;
+    }
 
-  if (this.new_hargaBeli <= 0) {
-    alert('Harga beli harus lebih dari 0');
-    return;
-  }
+    if (this.new_hargaBeli <= 0) {
+      alert('Harga beli harus lebih dari 0');
+      return;
+    }
 
-  if (this.new_hargaJual <= 0) {
-    alert('Harga jual harus lebih dari 0');
-    return;
-  }
+    if (this.new_hargaJual <= 0) {
+      alert('Harga jual harus lebih dari 0');
+      return;
+    }
 
-  if (this.new_stok < 0) {
-    alert('Stok tidak boleh kurang dari 0');
-    return;
-  }
+    if (this.new_stok < 0) {
+      alert('Stok tidak boleh kurang dari 0');
+      return;
+    }
 
     this.productservice.addProduct(
       this.new_name,
       this.new_hargaBeli,
       this.new_hargaJual,
       this.new_stok
-      
-    );
-    this.route.navigate(['/product']);
-
+    ).subscribe((response: any) => {
+      alert('Produk berhasil ditambahkan');
+      this.route.navigate(['/product']);
+    });
   }
 }

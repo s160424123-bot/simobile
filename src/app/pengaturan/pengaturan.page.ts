@@ -8,14 +8,24 @@ import { Component } from '@angular/core';
 })
 export class PengaturanPage {
 
-  //untuk nyimpen status dark mode
+  // Untuk menyimpan status dark mode
   darkMode = false;
 
-  constructor() {}
+  constructor() {
+    const tema = localStorage.getItem('darkMode');
 
-  //ini untuk toggle dark mode
+    if (tema != null) {
+      this.darkMode = tema == 'true';
+    }
+
+    document.body.classList.toggle('dark', this.darkMode);
+  }
+
+  // Untuk toggle dark mode
   ubahDarkMode() {
     document.body.classList.toggle('dark', this.darkMode);
+
+    localStorage.setItem('darkMode', this.darkMode.toString());
   }
 
 }
