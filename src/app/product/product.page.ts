@@ -39,7 +39,7 @@ export class ProductPage implements OnInit, OnDestroy {
     return result;
   }
 
-  //dipanggil saat internet nyala lagi -> sinkron otomatis
+  //dipanggil saat internet nyala lagi -> sinkron otomatis (No. 6)
   private onOnline = () => {
     alert('Koneksi internet kembali. Menyinkronkan data produk...');
     this.loadData();
@@ -52,6 +52,7 @@ export class ProductPage implements OnInit, OnDestroy {
   };
 
   ngOnInit() {
+    // pasang listener online/offline (data diambil di ionViewWillEnter)
     window.addEventListener('online', this.onOnline);
     window.addEventListener('offline', this.onOffline);
   }
@@ -66,16 +67,21 @@ export class ProductPage implements OnInit, OnDestroy {
     window.removeEventListener('offline', this.onOffline);
   }
 
-  //online dari API (+ simpan cache IndexedDB), offline dari IndexedDB
   async loadData() {
     this.isLoading = true;
     this.cdr.markForCheck();
 
     await this.product.loadProducts();
+    console.log('Status offline:', this.product.isOffline);
+    console.log('Data produk dari service:', this.product.products);
+
     this.products = this.product.products;
     this.isOffline = this.product.isOffline;
 
     this.filterProducts();
+
+     console.log('Data produk di halaman:', this.products);
+     console.log('Jumlah produk:', this.products.length);
 
     this.isLoading = false;
     this.cdr.markForCheck();
@@ -87,10 +93,37 @@ export class ProductPage implements OnInit, OnDestroy {
       id: p.id,
       nama: p.name,
       HargaJual: p.HargaJual,
-      diskon: p.diskon || 0,
     };
 
     this.transaksiService.addToCart(produkFormatted, 1);
     alert(p.name + ' berhasil ditambahkan ke keranjang!');
+  }
+
+  //ini untuk hapus produk (No. 3)
+  hapusProduk(p: any) {
+    if (!confirm('Hapus produk "' + p.name + '"?')) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.cdr.markForCheck();
+
+    this.product.deleteProduct(p.id).subscribe({
+      next: (response: any) => {
+        if (response.result === 'success') {
+          alert('Produk berhasil dihapus');
+          this.loadData();   // ambil ulang data terbaru dari server (+ update cache)
+        } else {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          alert(response.message ?? 'Gagal menghapus produk');
+        }
+      },
+      error: () => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
+        alert('Gagal menghapus produk. Periksa koneksi internet.');
+      }
+    });
   }
 }

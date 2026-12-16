@@ -8,8 +8,8 @@ import { map } from 'rxjs/operators';
 })
 export class ApiService {
 
-  // GANTI: alamat folder PHP di server (tanpa garis miring di akhir)
-private apiUrl = 'https://ubaya.fun/hybrid/160424131/simobile_api';
+  private apiUrl = 'https://ubaya.fun/hybrid/160424131/simobile_api';
+
   constructor(private http: HttpClient) { }
 
   private fixProduct(p: any): any {
@@ -32,7 +32,8 @@ private apiUrl = 'https://ubaya.fun/hybrid/160424131/simobile_api';
         quantity: Number(i.quantity),
         product: { ...i.product, HargaJual: Number(i.product?.HargaJual) }
       }))
-    };}
+    };
+  }
 
   private formHeaders() {
     return new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
@@ -74,6 +75,13 @@ private apiUrl = 'https://ubaya.fun/hybrid/160424131/simobile_api';
       { headers: this.formHeaders() });
   }
 
+  deleteProduct(id: string): Observable<any> {
+    const body = new URLSearchParams();
+    body.set('id', String(id));
+    return this.http.post<any>(`${this.apiUrl}/delete_product.php`, body.toString(),
+      { headers: this.formHeaders() });
+  }
+
   getTransactions(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/transactions.php`)
       .pipe(map(list => list.map(t => this.fixTransaction(t))));
@@ -84,9 +92,7 @@ private apiUrl = 'https://ubaya.fun/hybrid/160424131/simobile_api';
       .pipe(map(t => this.fixTransaction(t)));
   }
 
-  // Dikirim sebagai JSON karena datanya bersarang (customer + items).
   addTransaction(transaction: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/new_transaction.php`, transaction);
   }
-
 }

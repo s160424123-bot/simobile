@@ -76,6 +76,10 @@ export class Product {
     addProduct(produkBaru: ProductItem): Observable<any> {
         return this.api.addProduct(produkBaru);
     }
+    
+      deleteProduct(id: number | string): Observable<any> {
+        return this.api.deleteProduct(String(id));
+    }
 
     //No. 3: update produk di server
     updateProduct(id: number | string, produk: ProductItem): Observable<any> {

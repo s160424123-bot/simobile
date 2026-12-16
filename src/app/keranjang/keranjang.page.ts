@@ -16,8 +16,7 @@ export class KeranjangPage implements OnInit {
 
   constructor(
     private transaksiService: Transaksi,
-    private router: Router,
-    private cdr: ChangeDetectorRef
+    private router: Router, private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() { }
@@ -33,6 +32,12 @@ export class KeranjangPage implements OnInit {
 
     this.total = this.transaksiService.getTotalAmount();
     this.cdr.detectChanges();
+
+    console.log('CART DI HALAMAN:', this.cartItems);
+    console.log('TOTAL:', this.total);
+
+    this.cdr.detectChanges();
+
   }
 
   //hapus item dr keranjang

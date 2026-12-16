@@ -9,51 +9,29 @@
       style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #888; background: transparent; color: inherit;">
   </div>
 
-  <!-- loading indicator -->
-  <div *ngIf="isLoading" class="ion-text-center ion-padding">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p>Memuat produk...</p>
-  </div>
-
-  <!-- No. 6: banner mode offline -->
-  <ion-item *ngIf="isOffline" color="warning" lines="none">
-    <ion-icon name="cloud-offline-outline" slot="start"></ion-icon>
-    <ion-label class="ion-text-wrap">
-      Mode offline — menampilkan data produk terakhir yang tersimpan.
-      Data akan disinkronkan otomatis saat internet tersambung.
-    </ion-label>
-  </ion-item>
-
-  <!-- offline dan cache masih kosong -->
-  <div *ngIf="!isLoading && products.length === 0" class="ion-text-center ion-padding">
-    <p>Belum ada data produk. Sambungkan internet untuk memuat data pertama kali.</p>
-    <ion-button (click)="loadData()">Coba Lagi</ion-button>
-  </div>
-
   <ng-container *ngIf="!isLoading && products.length > 0">
 
-    <ion-row *ngFor="let products2 of chunkArray(filterProduk, 2)">
-      <ion-col *ngFor="let product of products2">
-        <ion-list>
-          <ion-item>
-            {{ product.name }}
-          </ion-item>
+  <div *ngFor="let product of filterProduk"
+       style="border: 1px solid #ccc; padding: 12px; margin: 10px;">
 
-          <ion-button [routerLink]="['/detailproduk', product.id]" color="primary">
-            Detail
-          </ion-button>
+    <p>{{ product.name }}</p>
 
-          <ion-button [routerLink]="['/editproduk', product.id]" color="secondary">
-            Edit
-          </ion-button>
-        </ion-list>
-      </ion-col>
-    </ion-row>
+    <ion-button [routerLink]="['/detailproduk', product.id]" color="primary">
+      Detail
+    </ion-button>
 
-    <div *ngIf="filterProduk.length === 0" class="ion-text-center ion-padding">
-      <p>Produk tidak ditemukan.</p>
-    </div>
+    <ion-button [routerLink]="['/editproduk', product.id]" color="secondary">
+      Edit
+    </ion-button>
 
-  </ng-container>
+    <ion-button color="danger" (click)="hapusProduk(product)">
+      Hapus
+    </ion-button>
 
-</ion-content>
+  </div>
+
+  <div *ngIf="filterProduk.length === 0" class="ion-text-center ion-padding">
+    <p>Produk tidak ditemukan.</p>
+  </div>
+
+</ng-container>
