@@ -56,4 +56,4 @@ Backend memakai PHP + MySQL yang di-hosting di server kampus.
 - setiap marker menampilkan info cabang (nama,alamat,jam operasional)
 - berhasil membuat aplikasi dapat di install
 - berhasil menyediakan halaman fallback untuk aplikasi saat keadaan offline 
-- 
+  
