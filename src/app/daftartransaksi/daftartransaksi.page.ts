@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaksi } from '../transaksi';
 
 @Component({
@@ -13,11 +13,12 @@ export class DaftarTransaksiPage implements OnInit {
   loading: boolean = false;
   errorMessage: string = '';
 
-  constructor(private transaksiService: Transaksi) { }
+  constructor(
+    private transaksiService: Transaksi,
+    private cdr: ChangeDetectorRef
+  ) { }
 
-  ngOnInit() {
-    this.loadTransaksi();
-  }
+  ngOnInit() { }
 
   ionViewWillEnter() {
     this.loadTransaksi();
@@ -31,13 +32,13 @@ export class DaftarTransaksiPage implements OnInit {
       next: (data) => {
         this.transaksiList = data;
         this.loading = false;
-
-        console.log('DAFTAR TRANSAKSI:', data);
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Gagal mengambil transaksi:', error);
         this.errorMessage = 'Gagal mengambil data transaksi.';
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }

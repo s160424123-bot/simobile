@@ -3,10 +3,10 @@ import { Transaksi } from '../transaksi';
 import { Product } from '../product';
 
 @Component({
-  selector: 'app-dashboard',
-  templateUrl: './dashboard.page.html',
-  styleUrls: ['./dashboard.page.scss'],
-  standalone: false,
+    selector: 'app-dashboard',
+    templateUrl: './dashboard.page.html',
+    styleUrls: ['./dashboard.page.scss'],
+    standalone: false,
 })
 export class DashboardPage implements OnInit {
 

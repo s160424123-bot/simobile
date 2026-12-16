@@ -26,17 +26,22 @@ export class KeranjangPage implements OnInit {
     this.loadCart();
   }
 
+  //ini untuk load data keranjang dan total harga
   loadCart() {
+
     this.cartItems = [...this.transaksiService.getCart()];
+
     this.total = this.transaksiService.getTotalAmount();
     this.cdr.detectChanges();
   }
 
+  //hapus item dr keranjang
   hapusItem(index: number) {
     this.transaksiService.hapusDariCart(index);
     this.loadCart();
   }
 
+  //ini untk konfirmasi transaksi dan menyimpan transaksi kedlm daftar transaksi
   konfirmasiTransaksi() {
 
     if (this.cartItems.length === 0) {

@@ -35,6 +35,7 @@ export class Transaksi {
     return this.cart;
   }
 
+  //ini untuk menambahkan produk ke keranjang
   addToCart(product: any, quantity: number = 1) {
 
     const existing = this.cart.find(
@@ -62,10 +63,11 @@ export class Transaksi {
     console.log('================================');
   }
 
+  //ini untuk menghapus produk dari keranjang
   hapusDariCart(index: number) {
     this.cart.splice(index, 1);
   }
-
+//ini untuk menghitung total harga dari keranjang
   getTotalAmount(): number {
     return this.cart.reduce(
       (sum, item) =>

@@ -21,6 +21,7 @@ export class DetailtransaksiPage implements OnInit {
   ) { }
 
   ngOnInit() {
+    //ambil id transaksi dari route parameter
     const trxId = this.route.snapshot.paramMap.get('id');
 
     if (trxId) {

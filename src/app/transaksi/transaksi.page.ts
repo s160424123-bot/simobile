@@ -18,7 +18,9 @@ export class TransaksiPage implements OnInit {
     private cdr: ChangeDetectorRef
   ) { }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.loadRiwayat();
+  }
 
   ionViewWillEnter() {
     this.loadRiwayat();

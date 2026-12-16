@@ -30,6 +30,7 @@ export class EditprodukPage implements OnInit {
   ) { }
 
   ngOnInit() {
+    //ambil id produk dari route parameter
     this.route.params.subscribe(params => {
       this.id = params['id'];
       this.loadProduct();
@@ -62,46 +63,93 @@ export class EditprodukPage implements OnInit {
     });
   }
 
-  updateproduk() {
+  // cek izin kamera
+  // async cekIzinKamera(): Promise<boolean> {
+  //   try {
+  //     const status = await Camera.checkPermissions();
+  //     if (status.camera === 'denied') {
+  //       alert('Izin kamera ditolak.\nAktifkan izin kamera di pengaturan browser/HP, atau gunakan "Pilih dari Galeri".');
+  //       return false;
+  //     }
+  //     return true;
+  //   } catch (e) {
+  //     return true; // browser tidak support cek izin → error ditangkap di captureImage
+  //   }
+  // }
 
-    if (this.new_name == '') {
-      alert('Nama produk wajib diisi');
-      return;
-    }
+  // // ambil foto dari kamera / galeri
+  // async captureImage(source: CameraSource) {
+  //   if (source === CameraSource.Camera) {
+  //     const diizinkan = await this.cekIzinKamera();
+  //     if (!diizinkan) return;
+  //   }
 
-    if (this.new_hargaBeli <= 0) {
-      alert('Harga beli harus lebih dari 0');
-      return;
-    }
+  //   try {
+  //     const image = await Camera.getPhoto({
+  //       quality: 50,
+  //       resultType: CameraResultType.Base64,
+  //       source: source,
+  //     });
+  //     this.base64 = 'data:image/png;base64,' + image.base64String;
+  //     this.cdr.markForCheck();
+  //   } catch (error: any) {
+  //     const pesan = (error?.message ?? '').toLowerCase();
+  //     if (pesan.includes('cancel')) return;
+  //     if (pesan.includes('denied') || pesan.includes('permission')) {
+  //       alert('Akses kamera ditolak. Izinkan akses kamera lalu coba lagi, atau pilih dari galeri.');
+  //     } else {
+  //       alert('Gagal mengambil foto: ' + (error?.message ?? error));
+  //     }
+  //   }
+  // }
 
-    if (this.new_hargaJual <= 0) {
-      alert('Harga jual harus lebih dari 0');
-      return;
-    }
+  // //ini untuk update produk
+  // updateproduk() {
+  //   if (this.new_name == '') { alert('Nama produk wajib diisi'); return; }
+  //   if (this.new_hargaBeli <= 0) { alert('Harga beli harus lebih dari 0'); return; }
+  //   if (this.new_hargaJual <= 0) { alert('Harga jual harus lebih dari 0'); return; }
+  //   if (this.new_stok < 0) { alert('Stok tidak boleh kurang dari 0'); return; }
 
-    if (this.new_stok < 0) {
-      alert('Stok tidak boleh kurang dari 0');
-      return;
-    }
+  //   // pilih Camera + ada foto baru → upload dulu
+  //   if (this.imageType == 'Camera' && this.base64 != '') {
+  //     this.isLoading = true;
+  //     const namaFile = 'produk_' + Date.now();
 
-    const updatedProduct = {
-      ...this.productData,
-      name: this.new_name,
-      HargaBeli: this.new_hargaBeli,
-      HargaJual: this.new_hargaJual,
-      stok: this.new_stok,
-      diskon: this.new_diskon
-    };
+  //     this.productservice.uploadImage(namaFile, this.base64).subscribe({
+  //       next: (response: any) => {
+  //         if (response.result === 'success') {
+  //           this.new_url = 'https://ubaya.cloud/hybrid/[NRP]/images/' + namaFile + '.png';
+  //           this.simpanUpdate();
+  //         } else {
+  //           this.gagal('Upload foto gagal: ' + (response.error ?? ''));
+  //         }
+  //       },
+  //       error: () => this.gagal('Upload foto gagal. Periksa koneksi internet.')
+  //     });
+  //   } else {
+  //     // tidak ada foto baru → pakai gambar lama / URL yang diketik
+  //     this.simpanUpdate();
+  //   }
+  // }
 
-    this.productservice.updateProduct(this.id, updatedProduct).subscribe({
-      next: () => {
-        alert('Produk berhasil diubah');
-        this.router.navigate(['/product']);
-      },
-      error: (error) => {
-        console.error('Gagal mengubah produk:', error);
-        alert('Gagal mengubah produk.');
-      }
-    });
-  }
+  //   const updatedProduct = {
+  //     ...this.productData,
+  //     name: this.new_name,
+  //     HargaBeli: this.new_hargaBeli,
+  //     HargaJual: this.new_hargaJual,
+  //     stok: this.new_stok,
+  //     diskon: this.new_diskon
+  //   };
+
+  //   this.productservice.updateProduct(this.id, updatedProduct).subscribe({
+  //     next: () => {
+  //       alert('Produk berhasil diubah');
+  //       this.router.navigate(['/product']);
+  //     },
+  //     error: (error) => {
+  //       console.error('Gagal mengubah produk:', error);
+  //       alert('Gagal mengubah produk.');
+  //     }
+  //   });
+  // }
 }
