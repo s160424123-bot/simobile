@@ -52,3 +52,8 @@ Backend memakai PHP + MySQL yang di-hosting di server kampus.
 - Cache daftar produk di IndexedDB (Dexie) sehingga produk tetap tampil saat offline
 - Peringatan saat aplikasi menampilkan data dari cache offline
 - Sinkronisasi otomatis dengan API saat koneksi kembali online
+- berhasil menampilkan 2 lokasi cabang
+- setiap marker menampilkan info cabang (nama,alamat,jam operasional)
+- berhasil membuat aplikasi dapat di install
+- berhasil menyediakan halaman fallback untuk aplikasi saat keadaan offline 
+- 
