@@ -16,7 +16,6 @@ export class EditprodukPage implements OnInit {
   new_hargaBeli: number = 0;
   new_hargaJual: number = 0;
   new_stok: number = 0;
-  new_diskon: number = 0;
 
   // camera
   imageType: string = 'URL';
@@ -57,7 +56,6 @@ export class EditprodukPage implements OnInit {
         this.new_hargaBeli = produk.HargaBeli;
         this.new_hargaJual = produk.HargaJual;
         this.new_stok = produk.stok;
-        this.new_diskon = produk.diskon ?? 0;
         this.new_url = produk.gambar ?? '';   // foto lama
         this.cdr.markForCheck();
       },
@@ -69,7 +67,7 @@ export class EditprodukPage implements OnInit {
     });
   }
 
-  // cek izin kamera
+  // cek izin kamera (soal No. 5)
   async cekIzinKamera(): Promise<boolean> {
     try {
       const status = await Camera.checkPermissions();
@@ -93,6 +91,7 @@ export class EditprodukPage implements OnInit {
     try {
       const image = await Camera.getPhoto({
         quality: 50,
+        width: 800,          // perkecil supaya tidak ditolak server
         resultType: CameraResultType.Base64,
         source: source,
       });
@@ -115,7 +114,6 @@ export class EditprodukPage implements OnInit {
     if (this.new_hargaBeli <= 0) { alert('Harga beli harus lebih dari 0'); return; }
     if (this.new_hargaJual <= 0) { alert('Harga jual harus lebih dari 0'); return; }
     if (this.new_stok < 0) { alert('Stok tidak boleh kurang dari 0'); return; }
-    if (this.new_diskon < 0) { alert('Diskon tidak boleh kurang dari 0'); return; }
 
     this.isLoading = true;
 
@@ -126,34 +124,39 @@ export class EditprodukPage implements OnInit {
       this.productservice.uploadImage(namaFile, this.base64).subscribe({
         next: (response: any) => {
           if (response.result === 'success') {
-            this.new_url = 'https://ubaya.cloud/hybrid/160424123/images/' + namaFile + '.png';
+            // pakai nama file dari server (bisa .png atau .jpg)
+            this.new_url = 'https://ubaya.fun/hybrid/160424131/simobile_api/images/' + response.filename;
             this.simpanUpdate();
           } else {
-            this.gagal('Upload foto gagal: ' + (response.error ?? ''));
+            this.gagal('Upload foto gagal: ' + (response.message ?? response.error ?? 'tidak diketahui'));
           }
         },
         error: () => this.gagal('Upload foto gagal. Periksa koneksi internet.')
       });
     } else {
+      // tidak ada foto baru -> pakai gambar lama / URL yang diketik
       this.simpanUpdate();
     }
   }
 
-  // simpan ke server lewat update_product.php (format objek sama dengan punya teman)
+  // simpan ke server lewat update_product.php
   simpanUpdate() {
     const produk = {
       name: this.new_name,
       HargaBeli: this.new_hargaBeli,
       HargaJual: this.new_hargaJual,
       stok: this.new_stok,
-      diskon: this.new_diskon,
       gambar: this.new_url || undefined
     };
 
     this.productservice.updateProduct(this.id, produk).subscribe({
-      next: () => {
+      next: (response: any) => {
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
+        if (response?.result === 'error') {
+          alert(response.message ?? 'Gagal mengubah produk');
+          return;
+        }
         alert('Produk berhasil diubah');
         this.router.navigate(['/product']);
       },

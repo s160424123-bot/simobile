@@ -17,6 +17,11 @@
   <!-- add to homescreen for ios -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+
+  <!-- No. 5: UI kamera Capacitor di browser/PWA (pwa-elements).
+       Dimuat lewat script, bukan defineCustomElements, karena bentrok dengan Ionic 9 saat di-bundle Vite -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/pwa-elements/dist/ionicpwaelements/ionicpwaelements.esm.js"></script>
+  <script nomodule src="https://cdn.jsdelivr.net/npm/@ionic/pwa-elements/dist/ionicpwaelements/ionicpwaelements.js"></script>
 </head>
 
 <body>

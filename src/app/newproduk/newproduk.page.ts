@@ -15,7 +15,6 @@ export class NewprodukPage implements OnInit {
   new_hargaBeli: number = 0;
   new_hargaJual: number = 0;
   new_stok: number = 0;
-  new_diskon: number = 0;
 
   // camera (Week 10)
   imageType: string = 'URL';
@@ -33,7 +32,7 @@ export class NewprodukPage implements OnInit {
   ngOnInit() {
   }
 
-  // cek izin kamera
+  // cek izin kamera (soal No. 5)
   async cekIzinKamera(): Promise<boolean> {
     try {
       const status = await Camera.checkPermissions();
@@ -47,7 +46,7 @@ export class NewprodukPage implements OnInit {
     }
   }
 
-  // ambil foto dari kamera / galeri
+  // ambil foto dari kamera / galeri (Week 10 slide 24)
   async captureImage(source: CameraSource) {
     if (source === CameraSource.Camera) {
       const diizinkan = await this.cekIzinKamera();
@@ -57,11 +56,11 @@ export class NewprodukPage implements OnInit {
     try {
       const image = await Camera.getPhoto({
         quality: 50,
+        width: 800,          // perkecil supaya tidak ditolak server
         resultType: CameraResultType.Base64,
         source: source,
       });
       this.base64 = 'data:image/png;base64,' + image.base64String;
-      console.debug(this.base64);
       this.cdr.markForCheck();
     } catch (error: any) {
       const pesan = (error?.message ?? '').toLowerCase();
@@ -82,7 +81,6 @@ export class NewprodukPage implements OnInit {
     if (this.new_hargaBeli <= 0) { alert('Harga beli harus lebih dari 0'); return; }
     if (this.new_hargaJual <= 0) { alert('Harga jual harus lebih dari 0'); return; }
     if (this.new_stok < 0) { alert('Stok tidak boleh kurang dari 0'); return; }
-    if (this.new_diskon < 0) { alert('Diskon tidak boleh kurang dari 0'); return; }
     if (this.imageType == 'Camera' && this.base64 == '') {
       alert('Ambil foto produk dulu');
       return;
@@ -93,13 +91,15 @@ export class NewprodukPage implements OnInit {
     if (this.imageType == 'Camera') {
       const namaFile = 'produk_' + Date.now();
 
+      // Week 10 slide 31: upload foto dulu, baru simpan produk
       this.productservice.uploadImage(namaFile, this.base64).subscribe({
         next: (response: any) => {
           if (response.result === 'success') {
-            this.new_url = 'https://ubaya.cloud/hybrid/160424123/images/' + namaFile + '.png';
-            this.simpanProduk();   // upload sukses dulu, baru simpan produk
+            // pakai nama file dari server (bisa .png atau .jpg)
+            this.new_url = 'https://ubaya.fun/hybrid/160424131/simobile_api/images/' + response.filename;
+            this.simpanProduk();
           } else {
-            this.gagal('Upload foto gagal: ' + (response.error ?? ''));
+            this.gagal('Upload foto gagal: ' + (response.message ?? response.error ?? 'tidak diketahui'));
           }
         },
         error: () => this.gagal('Upload foto gagal. Periksa koneksi internet.')
@@ -109,27 +109,30 @@ export class NewprodukPage implements OnInit {
     }
   }
 
-  //simpan ke server lewat ApiService (format objek sama dengan punya teman)
+  //simpan ke server lewat ApiService (new_product.php)
   simpanProduk() {
     const produkBaru = {
       name: this.new_name,
       HargaBeli: this.new_hargaBeli,
       HargaJual: this.new_hargaJual,
       stok: this.new_stok,
-      diskon: this.new_diskon,
       gambar: this.new_url || undefined
     };
 
     this.productservice.addProduct(produkBaru).subscribe({
-      next: () => {
+      next: (response: any) => {
         this.isLoading = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
+        if (response?.result === 'error') {
+          alert(response.message ?? 'Gagal menambahkan produk');
+          return;
+        }
         alert('Produk berhasil ditambahkan!');
         this.route.navigate(['/product']);
       },
       error: (error: any) => {
         console.error('Gagal menambahkan produk:', error);
-        this.gagal('Gagal menambahkan produk. Periksa koneksi backend.');
+        this.gagal('Gagal menambahkan produk. Periksa koneksi internet.');
       }
     });
   }

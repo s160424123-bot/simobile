@@ -42,12 +42,6 @@
       </ion-input>
     </ion-item>
 
-    <ion-item>
-      <ion-input type="number" label="Diskon" labelPlacement="stacked"
-        placeholder="Masukkan diskon" [(ngModel)]="new_diskon">
-      </ion-input>
-    </ion-item>
-
     <!-- pilih sumber foto (Week 10 slide 23) -->
     <ion-item>
       <ion-radio-group [(ngModel)]="imageType">
@@ -62,7 +56,7 @@
       </ion-input>
     </ion-item>
     <ion-item *ngIf="imageType=='URL' && new_url">
-      <ion-img [src]="new_url"></ion-img>
+      <img [src]="new_url" loading="lazy" style="max-height: 250px; max-width: 100%;">
     </ion-item>
 
     <ion-item *ngIf="imageType=='Camera'">
@@ -70,7 +64,7 @@
       <ion-button fill="outline" (click)="captureImage(CameraSource.Photos)">Pilih dari Galeri</ion-button>
     </ion-item>
     <ion-item *ngIf="imageType=='Camera' && base64">
-      <ion-img [src]="base64" style="max-height: 250px;"></ion-img>
+      <img [src]="base64" loading="lazy" style="max-height: 250px; max-width: 100%;">
     </ion-item>
 
     <ion-item>

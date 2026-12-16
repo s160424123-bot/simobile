@@ -9,9 +9,16 @@
 
 <ion-content [fullscreen]="true">
 
-  <ion-loading [isOpen]="isLoading" message="Menyimpan perubahan..."></ion-loading>
+  <!-- loading indicator -->
+  <ion-loading [isOpen]="isLoading" message="Memproses..."></ion-loading>
 
-  <ion-list>
+  <!-- pesan error -->
+  <div *ngIf="errorMessage" class="ion-text-center ion-padding">
+    <p>{{ errorMessage }}</p>
+    <ion-button (click)="loadProduct()">Coba Lagi</ion-button>
+  </div>
+
+  <ion-list *ngIf="!errorMessage">
     <ion-item>
       <ion-input label="Nama Produk" labelPlacement="stacked" [(ngModel)]="new_name"></ion-input>
     </ion-item>
@@ -47,8 +54,8 @@
 
     <!-- preview: foto baru kalau ada, kalau tidak tampilkan foto lama -->
     <ion-item *ngIf="(imageType=='Camera' && base64) || new_url">
-      <ion-img [src]="(imageType=='Camera' && base64) ? base64 : new_url"
-        style="max-height: 250px;"></ion-img>
+      <img [src]="(imageType=='Camera' && base64) ? base64 : new_url"
+        loading="lazy" style="max-height: 250px; max-width: 100%;">
     </ion-item>
 
     <ion-item>

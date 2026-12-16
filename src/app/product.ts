@@ -20,8 +20,7 @@ export interface ProductItem {
 export class Product {
 
     // upload foto ke server yang ada upload_image.php + folder images
-    private uploadUrl = 'https://ubaya.cloud/hybrid/160424123/upload_image.php';
-
+    private uploadUrl = 'https://ubaya.fun/hybrid/160424131/simobile_api/upload_image.php';
     // diisi dari API (online) atau cache IndexedDB (offline)
     products: ProductItem[] = [];
     isOffline: boolean = false;

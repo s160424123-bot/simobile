@@ -9,8 +9,7 @@ import { map } from 'rxjs/operators';
 export class ApiService {
 
   // GANTI: alamat folder PHP di server (tanpa garis miring di akhir)
-  private apiUrl = 'https://ubaya.fun/hybrid/160424131';
-
+private apiUrl = 'https://ubaya.fun/hybrid/160424131/simobile_api';
   constructor(private http: HttpClient) { }
 
   private fixProduct(p: any): any {
@@ -33,8 +32,7 @@ export class ApiService {
         quantity: Number(i.quantity),
         product: { ...i.product, HargaJual: Number(i.product?.HargaJual) }
       }))
-    };
-  }
+    };}
 
   private formHeaders() {
     return new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
