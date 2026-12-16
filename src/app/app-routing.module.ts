@@ -68,10 +68,16 @@ const routes: Routes = [
       import('./daftartransaksi/daftartransaksi.module').then(m => m.DaftarTransaksiPageModule)
   },
   {
+  path: 'cabang',
+  loadChildren: () =>
+    import('./cabang/cabang.module').then(m => m.CabangPageModule)
+},
+  {
     path: '',
     redirectTo: 'dashboard',
     pathMatch: 'full'
-  }
+  },
+  
 
 ];
 

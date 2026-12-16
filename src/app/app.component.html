@@ -1,4 +1,15 @@
+
 <ion-app>
+  <div *ngIf="!isOnline" class="offline-fallback">
+  <div class="offline-content">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    <h2>Koneksi Internet Terputus</h2>
+    <p>
+      SIMOBILE sedang tidak terhubung ke internet.
+      Periksa koneksi internet kamu, lalu coba kembali.
+    </p>
+  </div>
+</div>
   <ion-menu auto-hide="true" contentId="main-content">
 
     <ion-header>
@@ -25,6 +36,13 @@
         </ion-menu-toggle>
 
         <ion-menu-toggle>
+          <ion-item routerLink="/cabang">
+            <ion-icon name="location-outline" slot="start"></ion-icon>
+            <ion-label>Lokasi Cabang</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle>
           <ion-item routerLink="/logout">
             <ion-icon name="log-out-outline" slot="start"></ion-icon>
             <ion-label>Logout</ion-label>
@@ -39,7 +57,6 @@
   <ion-router-outlet id="main-content"></ion-router-outlet>
 
   <ion-tabs>
-
     <ion-tab-bar slot="bottom">
 
       <ion-tab-button tab="dashboard">
@@ -73,7 +90,6 @@
       </ion-tab-button>
 
     </ion-tab-bar>
-
   </ion-tabs>
 
 </ion-app>
