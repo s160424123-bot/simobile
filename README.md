@@ -46,3 +46,9 @@ Backend memakai PHP + MySQL yang di-hosting di server kampus.
 - Menampilkan riwayat transaksi
 - Menampilkan detail transaksi
 - Animasi pada aplikasi
+- Mengambil foto produk dengan kamera (Capacitor Camera) saat menambah dan mengedit produk
+- Cek izin kamera dan menampilkan pesan jika izin ditolak
+- Upload foto produk ke server dan menyimpan URL gambar ke database
+- Cache daftar produk di IndexedDB (Dexie) sehingga produk tetap tampil saat offline
+- Peringatan saat aplikasi menampilkan data dari cache offline
+- Sinkronisasi otomatis dengan API saat koneksi kembali online
