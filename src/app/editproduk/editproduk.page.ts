@@ -1,5 +1,4 @@
-
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from '../product';
 
@@ -26,7 +25,8 @@ export class EditprodukPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private productservice: Product,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -38,6 +38,7 @@ export class EditprodukPage implements OnInit {
 
   loadProduct() {
     this.loading = true;
+    this.errorMessage = '';
 
     this.productservice.getProductById(this.id).subscribe({
       next: (data) => {
@@ -50,11 +51,13 @@ export class EditprodukPage implements OnInit {
         this.new_diskon = data.diskon || 0;
 
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Gagal mengambil produk:', error);
         this.errorMessage = 'Gagal mengambil data produk.';
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -91,7 +94,7 @@ export class EditprodukPage implements OnInit {
     };
 
     this.productservice.updateProduct(this.id, updatedProduct).subscribe({
-      next: (data) => {
+      next: () => {
         alert('Produk berhasil diubah');
         this.router.navigate(['/product']);
       },

@@ -14,40 +14,33 @@
     <ion-item-sliding *ngFor="let item of cartItems; let i = index">
 
       <ion-item>
-
         <ion-label>
-
           <h2>{{ item.product.nama }}</h2>
-
           <p>
             {{ item.quantity }} x
             Rp {{ item.product.HargaJual | number }}
           </p>
-
           <p>
             Subtotal:
             Rp {{ (item.product.HargaJual * item.quantity) | number }}
           </p>
-
         </ion-label>
-
       </ion-item>
 
-
       <ion-item-options side="end">
-
         <ion-item-option color="danger" (click)="hapusItem(i)">
-
           Hapus
-
         </ion-item-option>
-
       </ion-item-options>
 
     </ion-item-sliding>
 
   </ion-list>
 
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Menyimpan transaksi...</p>
+  </div>
 
   <div *ngIf="cartItems.length > 0" class="ion-padding">
 
@@ -56,19 +49,18 @@
       <strong>Rp {{ total | number }}</strong>
     </h3>
 
-    <ion-button expand="block" color="success" (click)="konfirmasiTransaksi()">
-
+    <ion-button
+      expand="block"
+      color="success"
+      [disabled]="loading"
+      (click)="konfirmasiTransaksi()">
       Konfirmasi Transaksi
-
     </ion-button>
 
   </div>
 
-
   <div *ngIf="cartItems.length === 0" class="ion-text-center ion-padding">
-
     <p>Keranjang belanja masih kosong.</p>
-
   </div>
 
 </ion-content>

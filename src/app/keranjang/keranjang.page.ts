@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaksi } from '../transaksi';
 import { Router } from '@angular/router';
 
@@ -12,57 +12,58 @@ export class KeranjangPage implements OnInit {
 
   cartItems: any[] = [];
   total: number = 0;
+  loading: boolean = false;
 
   constructor(
     private transaksiService: Transaksi,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) { }
 
-  ngOnInit() {
-    this.loadCart();
-  }
+  ngOnInit() { }
 
   ionViewWillEnter() {
-    console.log('KERANJANG DIBUKA');
     this.loadCart();
   }
 
   loadCart() {
     this.cartItems = [...this.transaksiService.getCart()];
     this.total = this.transaksiService.getTotalAmount();
-
-    console.log('CART DI HALAMAN:', this.cartItems);
-    console.log('TOTAL:', this.total);
+    this.cdr.detectChanges();
   }
 
   hapusItem(index: number) {
-
     this.transaksiService.hapusDariCart(index);
-
     this.loadCart();
-
-  }
-konfirmasiTransaksi() {
-
-  if (this.cartItems.length === 0) {
-    alert('Keranjang masih kosong!');
-    return;
   }
 
-  this.transaksiService.checkout().subscribe({
-    next: (savedTrx) => {
-      console.log('Transaksi berhasil disimpan:', savedTrx);
+  konfirmasiTransaksi() {
 
-      this.transaksiService.clearCart();
-
-      alert('Transaksi berhasil disimpan!');
-      this.router.navigate(['/transaksi']);
-    },
-    error: (error) => {
-      console.error('Gagal menyimpan transaksi:', error);
-      alert('Gagal menyimpan transaksi. Periksa koneksi backend.');
+    if (this.cartItems.length === 0) {
+      alert('Keranjang masih kosong!');
+      return;
     }
-  });
-}
+
+    this.loading = true;
+
+    this.transaksiService.checkout().subscribe({
+      next: (savedTrx) => {
+        console.log('Transaksi berhasil disimpan:', savedTrx);
+
+        this.transaksiService.clearCart();
+        this.loading = false;
+        this.cdr.detectChanges();
+
+        alert('Transaksi berhasil disimpan!');
+        this.router.navigate(['/transaksi']);
+      },
+      error: (error) => {
+        console.error('Gagal menyimpan transaksi:', error);
+        this.loading = false;
+        this.cdr.detectChanges();
+        alert('Gagal menyimpan transaksi. Periksa koneksi backend.');
+      }
+    });
+  }
 
 }
