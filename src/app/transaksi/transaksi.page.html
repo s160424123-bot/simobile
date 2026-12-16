@@ -15,27 +15,29 @@
   </ion-header>
 
 
-  <div class="ion-padding">
-    <ion-list *ngIf="daftarTransaksi.length > 0; else empty">
+<div class="ion-padding">
+  <p *ngIf="loading" class="ion-text-center">Memuat transaksi...</p>
 
+  <div *ngIf="errorMessage" class="ion-text-center">
+    <p>{{ errorMessage }}</p>
+    <ion-button (click)="loadRiwayat()">Coba Lagi</ion-button>
+  </div>
 
-      <ion-item *ngFor="let trx of daftarTransaksi" button [routerLink]="['/detail-transaksi', trx.id]">
+  <ng-container *ngIf="!loading && !errorMessage">
+    <ion-list>
+<ion-item *ngFor="let trx of daftarTransaksi" button [routerLink]="['/detailtransaksi', trx.id]">
         <ion-label>
+          
           <h2>ID: {{ trx.id }}</h2>
-
           <p>{{ trx.date | date:'medium' }}</p>
-
-          <h3>
-            Total Harga: Rp {{ trx.totalAmount | number }}
-          </h3>
+          <h3>Total Harga: Rp {{ trx.totalAmount | number }}</h3>
         </ion-label>
       </ion-item>
     </ion-list>
 
-    <ng-template #empty>
-      <div class="ion-text-center ion-padding" style="margin-top: 40px;">
-        <p>Belum ada riwayat transaksi yang dikonfirmasi.</p>
-      </div>
-    </ng-template>
-  </div>
+    <p *ngIf="daftarTransaksi.length === 0" class="ion-text-center">
+      Belum ada riwayat transaksi.
+    </p>
+  </ng-container>
+</div>
 </ion-content>

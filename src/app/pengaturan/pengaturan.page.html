@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
-  <ion-toolbar color="primary">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/dashboard"></ion-back-button>
+      <ion-menu-button></ion-menu-button>
     </ion-buttons>
     <ion-title>
       Pengaturan   
@@ -16,8 +16,8 @@
     </ion-toolbar>
   </ion-header>
   <ion-item>
-  <ion-toggle justify="space-between" [(ngModel)]="darkMode" (ionChange)="ubahDarkMode()">
-    Dark Mode
+  <ion-toggle [checked]="isDark" (ionChange)="ubahTema($event)">
+    Mode Gelap
   </ion-toggle>
 </ion-item>
 </ion-content>

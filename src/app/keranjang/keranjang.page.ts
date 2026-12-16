@@ -12,39 +12,41 @@ export class KeranjangPage implements OnInit {
 
   cartItems: any[] = [];
   total: number = 0;
+  loading: boolean = false;
 
   constructor(
     private transaksiService: Transaksi,
     private router: Router, private cdr: ChangeDetectorRef
   ) { }
 
-  ngOnInit() {
-    this.loadCart();
-  }
+  ngOnInit() { }
 
   ionViewWillEnter() {
-    console.log('KERANJANG DIBUKA');
     this.loadCart();
   }
 
+  //ini untuk load data keranjang dan total harga
   loadCart() {
-    this.cartItems = [...this.transaksiService.getCart()];
-    this.total = this.transaksiService.getTotalAmount();
 
+    this.cartItems = [...this.transaksiService.getCart()];
+
+    this.total = this.transaksiService.getTotalAmount();
     this.cdr.detectChanges();
 
     console.log('CART DI HALAMAN:', this.cartItems);
     console.log('TOTAL:', this.total);
+
+    this.cdr.detectChanges();
+
   }
 
+  //hapus item dr keranjang
   hapusItem(index: number) {
-
     this.transaksiService.hapusDariCart(index);
-
     this.loadCart();
-
   }
 
+  //ini untk konfirmasi transaksi dan menyimpan transaksi kedlm daftar transaksi
   konfirmasiTransaksi() {
 
     if (this.cartItems.length === 0) {
@@ -52,11 +54,26 @@ export class KeranjangPage implements OnInit {
       return;
     }
 
-    const savedTrx = this.transaksiService.checkout();
+    this.loading = true;
 
-    console.log('Transaksi tersimpan:', savedTrx);
+    this.transaksiService.checkout().subscribe({
+      next: (savedTrx) => {
+        console.log('Transaksi berhasil disimpan:', savedTrx);
 
-    this.router.navigate(['/transaksi']);
+        this.transaksiService.clearCart();
+        this.loading = false;
+        this.cdr.detectChanges();
+
+        alert('Transaksi berhasil disimpan!');
+        this.router.navigate(['/transaksi']);
+      },
+      error: (error) => {
+        console.error('Gagal menyimpan transaksi:', error);
+        this.loading = false;
+        this.cdr.detectChanges();
+        alert('Gagal menyimpan transaksi. Periksa koneksi backend.');
+      }
+    });
   }
 
 }

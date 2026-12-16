@@ -7,25 +7,18 @@ import { Component } from '@angular/core';
   standalone: false
 })
 export class PengaturanPage {
+  isDark: boolean = false;
 
-  // Untuk menyimpan status dark mode
-  darkMode = false;
+  constructor() {}
 
-  constructor() {
-    const tema = localStorage.getItem('darkMode');
-
-    if (tema != null) {
-      this.darkMode = tema == 'true';
-    }
-
-    document.body.classList.toggle('dark', this.darkMode);
+  ngOnInit() {
+    this.isDark = localStorage.getItem('app_tema') === 'dark';
   }
 
-  // Untuk toggle dark mode
-  ubahDarkMode() {
-    document.body.classList.toggle('dark', this.darkMode);
-
-    localStorage.setItem('darkMode', this.darkMode.toString());
+  //ini untuk ganti tema & simpan ke local storage (Week 10 slide 6)
+  ubahTema(event: any) {
+    this.isDark = event.detail.checked;
+    document.documentElement.classList.toggle('ion-palette-dark', this.isDark);
+    localStorage.setItem('app_tema', this.isDark ? 'dark' : 'light');
   }
-
 }

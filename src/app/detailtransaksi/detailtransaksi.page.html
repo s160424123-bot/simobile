@@ -7,43 +7,72 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding" *ngIf="transaction">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Detail Transaksi</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
 
-  <ion-card>
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat detail transaksi...</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="ion-text-center ion-padding">
+    <p>{{ errorMessage }}</p>
+    <ion-button routerLink="/transaksi">Kembali</ion-button>
+  </div>
+
+  <ion-card *ngIf="transaction && !loading">
+
     <ion-card-header>
-      <ion-card-subtitle>{{ transaction.date | date:'full' }}</ion-card-subtitle>
+      <ion-card-subtitle>
+        {{ transaction.date | date:'full' }}
+      </ion-card-subtitle>
       <ion-card-title>ID: {{ transaction.id }}</ion-card-title>
     </ion-card-header>
-    
+
     <ion-card-content>
+
+      <h2>Informasi Pelanggan</h2>
+      <p>ID: {{ transaction.customer.id }}</p>
+      <p>Nama: {{ transaction.customer.name }}</p>
+      <p>Alamat: {{ transaction.customer.address }}</p>
+
+      <ion-item-divider></ion-item-divider>
+
       <p><strong>Daftar Item Dibeli:</strong></p>
+
       <ion-list>
         <ion-item *ngFor="let item of transaction.items">
           <ion-label>
             <h3>{{ item.product.nama }}</h3>
-            <p>{{ item.quantity }} x Rp {{ item.product.hargaJual | number }}</p>
+            <p>
+              {{ item.quantity }} x
+              Rp {{ item.product.HargaJual | number }}
+            </p>
           </ion-label>
+
           <ion-note slot="end">
-            <strong>Rp {{ (item.product.hargaJual * item.quantity) | number }}</strong>
+            <strong>
+              Rp {{ (item.product.HargaJual * item.quantity) | number }}
+            </strong>
           </ion-note>
         </ion-item>
       </ion-list>
 
       <div style="margin-top: 20px; text-align: right;">
-        <h3>Total Pembayaran: <strong style="color: green;">Rp {{ transaction.totalAmount | number }}</strong></h3>
+        <h3>
+          Total Pembayaran:
+          <strong style="color: green;">
+            Rp {{ transaction.totalAmount | number }}
+          </strong>
+        </h3>
       </div>
+
     </ion-card-content>
   </ion-card>
-</ion-content>
 
-<ion-content class="ion-padding" *ngIf="!transaction">
-  <div class="ion-text-center ion-padding" style="margin-top: 50px;">
-    <p>Memuat data transaksi atau data tidak ditemukan.</p>
-    <ion-button routerLink="/transaksi" color="primary">Kembali ke Riwayat</ion-button>
+  <div *ngIf="!transaction && !loading && !errorMessage"
+       class="ion-text-center ion-padding">
+    <p>Data transaksi tidak ditemukan.</p>
+    <ion-button routerLink="/transaksi">Kembali ke Riwayat</ion-button>
   </div>
+
 </ion-content>

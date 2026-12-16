@@ -11,10 +11,12 @@ import { Transaksi } from '../transaksi';
 })
 export class DetailprodukPage implements OnInit {
 
-  id: any;
+  id: string = '';
   products: any;
   jumlah: number = 1;
   animasiKeranjang = false;
+  loading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -25,26 +27,38 @@ export class DetailprodukPage implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.loadProduk();
-  }
-
-  loadProduk() {
-    this.route.paramMap.subscribe(params => {
-      this.id = Number(params.get('id'));
-      this.products = null;
-      this.jumlah = 1;
-
-      this.product.getProducts().subscribe((data: any) => {
-        this.products = data.find((p: any) => Number(p.id) === this.id);
-
-        console.log('ID route:', this.id);
-        console.log('Produk ditampilkan:', this.products);
-
-         this.cdr.detectChanges();
-      });
+    this.route.params.subscribe(params => {
+      this.id = params['id'];
+      this.loadProduct();
     });
   }
 
+  loadProduct() {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.product.getProductById(this.id).subscribe({
+      next: (data) => {
+        console.log('ID produk:', this.id);
+        console.log('Data yang diterima:', data);
+        this.products = data;
+
+          console.log('Data products:', this.products);
+      console.log('Nama produk:', this.products?.name);
+
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Gagal mengambil produk:', error);
+        this.errorMessage = 'Produk tidak ditemukan atau gagal dimuat.';
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  //ini untuk nmbh jumlah produk yg mw dibeli
   tambahKeranjang() {
     if (!this.products) {
       alert('Produk tidak ditemukan!');
@@ -62,10 +76,12 @@ export class DetailprodukPage implements OnInit {
       HargaJual: this.products.HargaJual
     };
 
+    //ini nmbh produk ke kranjang
     this.transaksi.addToCart(produkFormatted, this.jumlah);
 
     this.animasiKeranjang = true;
-
-    this.router.navigate(['/keranjang']);
+    setTimeout(() => {
+      this.router.navigate(['/keranjang']);
+    }, 500);
   }
 }

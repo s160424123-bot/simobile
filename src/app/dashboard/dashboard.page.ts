@@ -10,9 +10,12 @@ import { Product } from '../product';
 })
 export class DashboardPage implements OnInit {
 
-  produkTerlaris: string = '';
+  produkTerlaris: string = '-';
   jumlahProduk: number = 0;
   totalTransaksiHariIni: number = 0;
+  loadingProduk: boolean = false;
+  loadingTransaksi: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private productService: Product,
@@ -20,67 +23,78 @@ export class DashboardPage implements OnInit {
     private cdr: ChangeDetectorRef
   ) { }
 
-  ngOnInit() {
-    this.loadData();
-  }
+  ngOnInit() { }
 
   ionViewWillEnter() {
     this.loadData();
   }
 
   loadData() {
+    this.loadingProduk = true;
+    this.loadingTransaksi = true;
+    this.errorMessage = '';
 
-    // Mengambil jumlah produk dari API
-    this.productService.getProducts().subscribe((products: any) => {
-      this.jumlahProduk = products.length;
-      this.cdr.detectChanges();
+    // produk: online dari API, offline dari cache IndexedDB (No. 6)
+    this.productService.getProducts().subscribe({
+      next: (products) => {
+        this.jumlahProduk = products.length;
+        this.loadingProduk = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Gagal mengambil produk:', error);
+        this.errorMessage = 'Gagal mengambil data dari server.';
+        this.loadingProduk = false;
+        this.cdr.detectChanges();
+      }
     });
 
-    // Mengambil data transaksi
-    const transactions = this.transaksiService.getTransactions();
+    this.transaksiService.getTransactions().subscribe({
+      next: (transactions) => {
+        const hariIni = new Date();
 
-    console.log('TRANSAKSI DI DASHBOARD:', transactions);
-    console.log('JUMLAH TRANSAKSI:', transactions.length);
+        this.totalTransaksiHariIni = transactions.filter(transaksi => {
+          const tanggalTransaksi = new Date(transaksi.date);
 
-    const hariIni = new Date().toDateString();
+          return tanggalTransaksi.getDate() === hariIni.getDate() &&
+            tanggalTransaksi.getMonth() === hariIni.getMonth() &&
+            tanggalTransaksi.getFullYear() === hariIni.getFullYear();
+        }).length;
 
-    this.totalTransaksiHariIni = transactions.filter(transaksi =>
-      new Date(transaksi.date).toDateString() === hariIni
-    ).length;
+        let jumlahTerjual: any = {};
 
-    console.log('TOTAL TRANSAKSI HARI INI:', this.totalTransaksiHariIni);
+        transactions.forEach(transaksi => {
+          transaksi.items.forEach(item => {
+            const namaProduk = item.product.name || item.product.nama;
 
-    let jumlahTerjual: any = [];
+            if (jumlahTerjual[namaProduk]) {
+              jumlahTerjual[namaProduk] += item.quantity;
+            } else {
+              jumlahTerjual[namaProduk] = item.quantity;
+            }
+          });
+        });
 
-    transactions.forEach(transaksi => {
-      transaksi.items.forEach(item => {
+        let produkTerlaris = '-';
+        let jumlahTerbanyak = 0;
 
-        const namaProduk = item.product.name || item.product.nama;
-
-        if (jumlahTerjual[namaProduk]) {
-          jumlahTerjual[namaProduk] += item.quantity;
-        } else {
-          jumlahTerjual[namaProduk] = item.quantity;
+        for (let namaProduk in jumlahTerjual) {
+          if (jumlahTerjual[namaProduk] > jumlahTerbanyak) {
+            jumlahTerbanyak = jumlahTerjual[namaProduk];
+            produkTerlaris = namaProduk;
+          }
         }
 
-      });
-    });
-
-    let produkTerlaris = '-';
-    let jumlahTerbanyak = 0;
-
-    for (let namaProduk in jumlahTerjual) {
-      if (jumlahTerjual[namaProduk] > jumlahTerbanyak) {
-        jumlahTerbanyak = jumlahTerjual[namaProduk];
-        produkTerlaris = namaProduk;
+        this.produkTerlaris = produkTerlaris;
+        this.loadingTransaksi = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Gagal mengambil transaksi:', error);
+        this.errorMessage = 'Gagal mengambil data dari server.';
+        this.loadingTransaksi = false;
+        this.cdr.detectChanges();
       }
-    }
-
-    this.produkTerlaris = produkTerlaris;
-
-    this.cdr.detectChanges();
-
-    console.log('JUMLAH TERJUAL:', jumlahTerjual);
-    console.log('PRODUK TERLARIS:', this.produkTerlaris);
+    });
   }
 }

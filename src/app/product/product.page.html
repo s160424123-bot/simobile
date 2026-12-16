@@ -1,56 +1,37 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/pengaturan"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Product</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true">
 
-  <ion-searchbar [(ngModel)]="searchTerm" (ionInput)="filterProducts()" placeholder="Cari produk">
-  </ion-searchbar>
+  <div class="ion-padding">
+    <input
+      type="search"
+      placeholder="Cari Produk..."
+      [(ngModel)]="searchTerm"
+      (input)="filterProducts()"
+      style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #888; background: transparent; color: inherit;">
+  </div>
 
-  <ion-grid>
-    <ion-row *ngFor="let product2 of chunkArray(filterProduk, 2); let i = index">
+  <ng-container *ngIf="!isLoading && products.length > 0">
 
-      <ion-col *ngFor="let p of product2">
+  <div *ngFor="let product of filterProduk"
+       style="border: 1px solid #ccc; padding: 12px; margin: 10px;">
 
-        <ion-card>
-          <img [src]="p.gambar || 'https://placehold.co/300x200?text=No+Image'">
+    <p>{{ product.name }}</p>
 
-          <ion-card-header>
-            <ion-card-title>
-              {{ p.name }}
-            </ion-card-title>
-          </ion-card-header>
+    <ion-button [routerLink]="['/detailproduk', product.id]" color="primary">
+      Detail
+    </ion-button>
 
+    <ion-button [routerLink]="['/editproduk', product.id]" color="secondary">
+      Edit
+    </ion-button>
 
-          <ion-card-content>
-            <ion-text color="primary">
-              <strong>Rp {{ p.HargaJual | number }}</strong>
-            </ion-text>
+    <ion-button color="danger" (click)="hapusProduk(product)">
+      Hapus
+    </ion-button>
 
-            <ion-button expand="block" color="success" class="ion-margin-top" [routerLink]="['/detailproduk', p.id]">
-              Detail Produk
-            </ion-button>
+  </div>
 
-            <ion-button expand="block" color="warning" [routerLink]="['/editproduk', p.id]">
-              Edit Produk
-            </ion-button>
+  <div *ngIf="filterProduk.length === 0" class="ion-text-center ion-padding">
+    <p>Produk tidak ditemukan.</p>
+  </div>
 
-            <ion-button expand="block" color="danger" (click)="hapusProduk(p)">
-              Hapus Produk
-            </ion-button>
-
-          </ion-card-content>
-
-        </ion-card>
-
-      </ion-col>
-
-    </ion-row>
-  </ion-grid>
-
-</ion-content>
+</ng-container>

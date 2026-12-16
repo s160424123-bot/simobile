@@ -8,8 +8,7 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   constructor() {
-    const tema = localStorage.getItem('darkMode');
-
-    document.body.classList.toggle('dark', tema == 'true');
+    const tema = localStorage.getItem('app_tema') ?? 'light';
+    document.documentElement.classList.toggle('ion-palette-dark', tema === 'dark');
   }
 }
