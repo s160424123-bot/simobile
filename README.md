@@ -24,6 +24,10 @@ Backend memakai PHP + MySQL yang di-hosting di server kampus.
 - Daftar dan detail produk diambil dari REST API
 - Pencarian/filter produk
 - Edit produk (tersimpan ke database)
+- Hapus produk (tersimpan ke database)
+- Tambah produk (tersimpan ke database)
+- Preferensi pengguna untuk pilihan tema gelap/terang berhasil di simpan
+- Preferensi pengguna untuk isi keranjang yang belum di checkout berhasil di simpan
 - Menambahkan produk ke keranjang
 - Mengubah jumlah dan menghapus produk dari keranjang
 - Checkout (transaksi tersimpan ke database melalui API)
