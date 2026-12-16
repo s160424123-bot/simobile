@@ -3,10 +3,10 @@ import { Transaksi } from '../transaksi';
 import { Product } from '../product';
 
 @Component({
-    selector: 'app-dashboard',
-    templateUrl: './dashboard.page.html',
-    styleUrls: ['./dashboard.page.scss'],
-    standalone: false,
+  selector: 'app-dashboard',
+  templateUrl: './dashboard.page.html',
+  styleUrls: ['./dashboard.page.scss'],
+  standalone: false,
 })
 export class DashboardPage implements OnInit {
 
@@ -34,6 +34,7 @@ export class DashboardPage implements OnInit {
     this.loadingTransaksi = true;
     this.errorMessage = '';
 
+    // produk: online dari API, offline dari cache IndexedDB (No. 6)
     this.productService.getProducts().subscribe({
       next: (products) => {
         this.jumlahProduk = products.length;

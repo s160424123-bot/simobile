@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/pengaturan"></ion-back-button>
+      <ion-back-button defaultHref="/product"></ion-back-button>
     </ion-buttons>
     <ion-title>Tambah Produk</ion-title>
   </ion-toolbar>
@@ -30,16 +30,6 @@
       </ion-input>
     </ion-item>
 
-     <ion-item>
-      <ion-input
-        type="number"
-        label="Diskon"
-        labelPlacement="stacked"
-        placeholder="Masukkan diskon"
-        [(ngModel)]="new_diskon">
-      </ion-input>
-    </ion-item>
-
     <ion-item>
       <ion-input type="number" label="Harga Jual" labelPlacement="stacked"
         placeholder="Masukkan harga jual" [(ngModel)]="new_hargaJual">
@@ -49,6 +39,12 @@
     <ion-item>
       <ion-input type="number" label="Stok" labelPlacement="stacked"
         placeholder="Masukkan stok" [(ngModel)]="new_stok">
+      </ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-input type="number" label="Diskon" labelPlacement="stacked"
+        placeholder="Masukkan diskon" [(ngModel)]="new_diskon">
       </ion-input>
     </ion-item>
 
@@ -74,7 +70,7 @@
       <ion-button fill="outline" (click)="captureImage(CameraSource.Photos)">Pilih dari Galeri</ion-button>
     </ion-item>
     <ion-item *ngIf="imageType=='Camera' && base64">
-      <ion-img [src]="base64"></ion-img>
+      <ion-img [src]="base64" style="max-height: 250px;"></ion-img>
     </ion-item>
 
     <ion-item>

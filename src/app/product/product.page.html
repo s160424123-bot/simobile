@@ -9,17 +9,28 @@
       style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #888; background: transparent; color: inherit;">
   </div>
 
-  <div *ngIf="loading" class="ion-text-center ion-padding">
+  <!-- loading indicator -->
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Memuat produk...</p>
   </div>
 
-  <div *ngIf="errorMessage" class="ion-text-center ion-padding">
-    <p>{{ errorMessage }}</p>
-    <ion-button (click)="loadProducts()">Coba Lagi</ion-button>
+  <!-- No. 6: banner mode offline -->
+  <ion-item *ngIf="isOffline" color="warning" lines="none">
+    <ion-icon name="cloud-offline-outline" slot="start"></ion-icon>
+    <ion-label class="ion-text-wrap">
+      Mode offline — menampilkan data produk terakhir yang tersimpan.
+      Data akan disinkronkan otomatis saat internet tersambung.
+    </ion-label>
+  </ion-item>
+
+  <!-- offline dan cache masih kosong -->
+  <div *ngIf="!isLoading && products.length === 0" class="ion-text-center ion-padding">
+    <p>Belum ada data produk. Sambungkan internet untuk memuat data pertama kali.</p>
+    <ion-button (click)="loadData()">Coba Lagi</ion-button>
   </div>
 
-  <ng-container *ngIf="!loading && !errorMessage">
+  <ng-container *ngIf="!isLoading && products.length > 0">
 
     <ion-row *ngFor="let products2 of chunkArray(filterProduk, 2)">
       <ion-col *ngFor="let product of products2">
@@ -44,12 +55,5 @@
     </div>
 
   </ng-container>
-
-        <ion-button routerLink="/editproduk/{{(i*2)+i2}}">
-          Edit
-        </ion-button>
-      </ion-list>
-    </ion-col>
-  </ion-row>
 
 </ion-content>
